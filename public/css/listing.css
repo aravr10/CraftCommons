@@ -345,11 +345,9 @@
     cursor: pointer;
 }
 
-
 /* Mobile layout */
 
 @media (max-width: 600px) {
-
     .listing-page {
         padding: 40px 4% 60px;
     }
@@ -400,5 +398,4 @@
     .preview-item {
         height: 84px;
     }
-
 }

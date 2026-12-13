@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#f5f2e9">
+
+        <title>Share supplies — Craft Commons</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,20,1;9..144,600,20,1&display=swap"
+            rel="stylesheet"
+        >
+
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/listing.css">
+    </head>
+
+    <body>
+        <a class="skip-link" href="#main">Skip to listing form</a>
+
+        <header class="site-header">
+            <a class="brand" href="index.html">
+                <span class="brand-mark"
+                    aria-hidden="true"><img src="assets/craft-commons-mark.png" alt=""></span>
+
+                <span>craft commons</span>
+            </a>
+
+            <nav class="main-nav">
+                <a href="explore.html">Explore supplies</a>
+                <a href="index.html#how-it-works">How it works</a>
+                <a href="projects.html">Projects</a>
+
+                <a class="button button-small" href="explore.html">
+                Browse supplies
+            </a>
+            </nav>
+        </header>
+
+        <main id="main" class="listing-page">
+            <div class="form-intro">
+                <p class="eyebrow">A little room for someone else</p>
+
+                <h1>
+                Pass the good<br>
+                <em>stuff along.</em>
+            </h1>
+
+                <p>
+                Share the supplies you’re ready to part with.
+                A few details help the right maker find them.
+            </p>
+            </div>
+
+            <form id="listing-form" novalidate>
+                <section class="form-section">
+                    <span class="section-index">01</span>
+
+                    <div class="form-section-content">
+                        <h2>Tell us about it</h2>
+
+                        <p class="section-help">
+                        Start with the basics. You can keep it simple.
+                    </p>
+
+                        <label class="field">
+                        Supply name <span>*</span>
+
+                        <input
+                            name="title"
+                            required
+                            maxlength="70"
+                            placeholder="e.g. Soft merino wool, assorted colours"
+                        >
+
+                        <small class="error"></small>
+                    </label>
+
+                        <label class="field">
+                        Description <span>*</span>
+
+                        <textarea
+                            name="description"
+                            required
+                            maxlength="600"
+                            rows="3"
+                            placeholder="What is it, and what could someone make with it?"
+                        ></textarea>
+
+                        <small class="error"></small>
+                    </label>
+
+                        <div class="field-row">
+                            <label class="field">
+                            Craft category <span>*</span>
+
+                            <select name="category" required>
+                                <option value="">Choose a craft</option>
+                                <option>Yarn & textiles</option>
+                                <option>Sewing & quilting</option>
+                                <option>Jewelry making</option>
+                                <option>Pottery & ceramics</option>
+                                <option>Painting & drawing</option>
+                                <option>Basket weaving</option>
+                                <option>Woodworking</option>
+                                <option>Other crafts</option>
+                            </select>
+
+                            <small class="error"></small>
+                        </label>
+
+                            <label class="field">
+                            Material type <span>*</span>
+
+                            <input
+                                name="material"
+                                required
+                                placeholder="e.g. Wool, cotton, glass"
+                            >
+
+                            <small class="error"></small>
+                        </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <span class="section-index">02</span>
+
+                    <div class="form-section-content">
+                        <h2>Useful details</h2>
+
+                        <p class="section-help">
+                        Only share what fits your material. These details are optional.
+                    </p>
+
+                        <div id="detail-fields" class="detail-fields">
+                            <p class="detail-prompt">
+                            Choose a craft category to see helpful detail fields.
+                        </p>
+                        </div>
+
+                        <label class="field">
+                        Quantity
+
+                        <input
+                            name="quantity"
+                            placeholder="e.g. 4 skeins, about 2 metres"
+                        >
+
+                        <small class="error"></small>
+                    </label>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <span class="section-index">03</span>
+
+                    <div class="form-section-content">
+                        <h2>Add a few photos</h2>
+
+                        <p class="section-help">
+                        Show the material in good light. Up to 5 images.
+                    </p>
+
+                        <label class="upload-area">
+                            <input
+                                id="images"
+                                type="file"
+                                accept="image/*"
+                                multiple
+                            >
+
+                            <span aria-hidden="true">＋</span>
+
+                            <strong>Choose photos</strong>
+
+                            <small>JPG, PNG or WebP · up to 5 images</small>
+                        </label>
+
+                        <div id="preview-grid" class="preview-grid"></div>
+
+                        <small id="image-error" class="error"></small>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <span class="section-index">04</span>
+
+                    <div class="form-section-content">
+                        <h2>Set the condition</h2>
+
+                        <p class="section-help">
+                        A clear description helps everyone know what to expect.
+                    </p>
+
+                        <div class="choice-grid">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="condition"
+                                    value="New"
+                                    required
+                                >
+                                <span>New</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="condition"
+                                    value="Opened but unused"
+                                >
+                                <span>Opened but unused</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="condition"
+                                    value="Gently used"
+                                >
+                                <span>Gently used</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="condition"
+                                    value="Leftover materials"
+                                >
+                                <span>Leftover materials</span>
+                            </label>
+                        </div>
+
+                        <small id="condition-error" class="error"></small>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <span class="section-index">05</span>
+
+                    <div class="form-section-content">
+                        <h2>Choose how to pass it on</h2>
+
+                        <p class="section-help">
+                        Donations and friendly exchanges are always welcome.
+                    </p>
+
+                        <div class="availability-options">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="availability"
+                                    value="free"
+                                    required
+                                >
+
+                                <span>
+                                    <strong>Free donation</strong>
+
+                                    <small>
+                                    Give your supplies a new home.
+                                </small>
+                                </span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="availability"
+                                    value="exchange"
+                                >
+
+                                <span>
+                                    <strong>Exchange</strong>
+
+                                    <small>
+                                    Trade for something you need.
+                                </small>
+                                </span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="availability"
+                                    value="sale"
+                                >
+
+                                <span>
+                                    <strong>Affordable sale</strong>
+
+                                    <small>
+                                    Set a fair, accessible price.
+                                </small>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="exchange-field" class="conditional-field" hidden>
+                            <label class="field">
+                            What would you accept in exchange?
+
+                            <textarea
+                                name="exchangeFor"
+                                rows="2"
+                                placeholder="e.g. Buttons, a small amount of embroidery floss"
+                            ></textarea>
+                        </label>
+                        </div>
+
+                        <div id="price-field" class="conditional-field" hidden>
+                            <label class="field">
+                            Price in CAD <span>*</span>
+
+                            <div class="price-input">
+
+                                <span>$</span>
+
+                                <input
+                                    name="price"
+                                    type="number"
+                                    min="1"
+                                    max="500"
+                                    step="0.5"
+                                    placeholder="5.00"
+                                >
+
+                            </div>
+
+                            <small class="error"></small>
+                        </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <span class="section-index">06</span>
+
+                    <div class="form-section-content">
+                        <h2>Where can it be picked up?</h2>
+
+                        <p class="section-help">
+                        Use a neighbourhood or postal area. Your home address is never shown.
+                    </p>
+
+                        <label class="field">
+                        General pickup area <span>*</span>
+
+                        <input
+                            name="location"
+                            required
+                            maxlength="80"
+                            placeholder="e.g. Riverside, Toronto"
+                        >
+
+                        <small class="error"></small>
+                    </label>
+
+                        <label class="field">
+                        Your name <span>*</span>
+
+                        <input
+                            name="owner"
+                            required
+                            maxlength="50"
+                            placeholder="First name or display name"
+                        >
+
+                        <small class="error"></small>
+                    </label>
+                    </div>
+                </section>
+
+                <div class="submit-area">
+                    <p id="form-message" aria-live="polite"></p>
+
+                    <button class="button" type="submit">
+                    Share my listing <span>↗</span>
+                </button>
+
+                    <p>Sign in is required to publish your listing.</p>
+                </div>
+            </form>
+        </main>
+
+        <dialog id="success-dialog" class="success-dialog">
+            <button class="dialog-close" aria-label="Close">
+            ×
+        </button>
+
+            <span class="craft-symbol" aria-hidden="true"></span>
+
+            <h2>Your supplies are on the shelf.</h2>
+
+            <p>
+            Your listing is live and visible to the Craft Commons community.
+        </p>
+
+            <a class="button" href="explore.html">
+            See it in Explore Supplies <span>↗</span>
+        </a>
+        </dialog>
+
+        <script src="js/listing.js"></script>
+        <script src="js/session-ui.js"></script>
+    </body>
+</html>

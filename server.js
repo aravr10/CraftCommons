@@ -1,15 +1,13 @@
-const http = require('node:http'),
-    fs = require('node:fs'),
-    path = require('node:path'),
-    crypto = require('node:crypto');
+const http = require("node:http"),
+    fs = require("node:fs"),
+    path = require("node:path"),
+    crypto = require("node:crypto");
 
-const { DatabaseSync } = require('node:sqlite');
-
+const { DatabaseSync } = require("node:sqlite");
 
 const db = new DatabaseSync(
-    path.join(__dirname, 'craft-commons.sqlite')
+    path.join(__dirname, "craft-commons.sqlite"),
 );
-
 
 db.exec(`
     PRAGMA foreign_keys=ON;
@@ -110,68 +108,191 @@ db.exec(`
     );
 `);
 
-const listingColumns = db.prepare('PRAGMA table_info(listings)').all();
-if (!listingColumns.some(column => column.name === 'image')) {
+const listingColumns = db.prepare("PRAGMA table_info(listings)").all();
+if (!listingColumns.some((column) => column.name === "image")) {
     db.exec("ALTER TABLE listings ADD COLUMN image TEXT NOT NULL DEFAULT ''");
 }
 
 const demos = [
-    { title: 'A little basket from leftover yarn', description: 'Turn a few spare skeins into a soft catch-all basket for your desk or bedside.', category: 'Crochet', difficulty: 'Beginner', minutes: 90, cover: 'photo-1578749556568-bc2c40e68b61', materials: [{ name: 'Cotton yarn', quantity: '2 medium skeins' }], tools: ['5 mm crochet hook'], steps: ['Make a small magic ring and work six single crochets into it.', 'Increase evenly until the base is the size you like.', 'Work one stitch into each stitch to build the sides.', 'Fasten off and weave in the ends.'] },
-    { title: 'Patchwork pocket pouch', description: 'Give small fabric scraps a second life in a useful lined pouch.', category: 'Sewing', difficulty: 'Beginner', minutes: 75, cover: 'photo-1776969824708-9d72e5b0e063', materials: [{ name: 'Cotton fabric', quantity: 'Two pieces, 25 × 18 cm' }, { name: 'Thread', quantity: 'About 1 m' }], tools: ['Sewing machine or needle', 'Scissors', 'Iron'], steps: ['Cut two outer and two lining pieces to the same size.', 'Place one outer and one lining piece right sides together and sew the top edge.', 'Repeat for the other side, then join the pieces around the sides and bottom.', 'Turn the pouch right side out, press the top edge, and stitch it closed.'] },
-    { title: 'Painted garden pebble markers', description: 'Use leftover paint to make bright markers for pots, seedlings, or a windowsill garden.', category: 'Painting', difficulty: 'Beginner', minutes: 40, cover: 'photo-1513364776144-60967b0f800f', materials: [{ name: 'Smooth pebbles', quantity: '3–5 clean stones' }, { name: 'Acrylic paint', quantity: 'A few colours' }], tools: ['Small paintbrushes', 'Water cup'], steps: ['Wash the stones and let them dry completely.', 'Paint a base colour on each stone and let it dry.', 'Add simple plant names, patterns, or little illustrations.', 'Let the paint dry before placing the markers in pots.'] },
-    { title: 'Embroidered botanical bookmark', description: 'Stitch a small leafy motif onto a fabric bookmark using thread and scraps you may already have.', category: 'Embroidery', difficulty: 'Beginner', minutes: 60, cover: 'photo-1452860606245-08befc0ff44b', materials: [{ name: 'Cotton fabric', quantity: 'Two pieces, about 6 × 18 cm' }, { name: 'Embroidery floss', quantity: 'A few colours' }], tools: ['Embroidery needle', 'Scissors', 'Iron'], steps: ['Cut two matching fabric strips and press the edges inward.', 'Sketch a simple stem and leaf pattern lightly on the front.', 'Use a backstitch for the stem and detached chain stitches for leaves.', 'Place the backing piece behind the front and stitch around the edge.', 'Trim loose threads and press the bookmark flat.'] },
-    { title: 'Beaded keepsake key ring', description: 'Turn a handful of leftover beads into a colourful everyday key ring or bag charm.', category: 'Jewelry making', difficulty: 'Beginner', minutes: 30, cover: 'photo-1535632066927-ab7c9ab60908', materials: [{ name: 'Assorted beads', quantity: 'About 20–30 beads' }, { name: 'Cord or beading wire', quantity: '25 cm' }], tools: ['Key ring finding', 'Small scissors', 'Flat-nose pliers'], steps: ['Choose a colour order and lay the beads out before stringing.', 'Fold the cord in half and thread both ends through the key ring.', 'Add beads to both strands, checking that the pattern stays balanced.', 'Tie a secure double knot and trim the ends, leaving a short tail.', 'If using wire, crimp the end securely with pliers instead of tying a knot.'] },
-    { title: 'Coiled scrap-fabric trivet', description: 'Wrap and stitch narrow fabric strips into a useful, colourful trivet for warm dishes.', category: 'Sewing', difficulty: 'Intermediate', minutes: 120, cover: 'photo-1452860606245-08befc0ff44b', materials: [{ name: 'Cotton fabric scraps', quantity: 'Several long strips, 2–3 cm wide' }, { name: 'Cotton thread', quantity: 'As needed' }], tools: ['Sewing machine with zigzag stitch', 'Clothespins', 'Scissors'], steps: ['Join fabric strips end to end and press them into a long band.', 'Fold the band lengthwise with the right side showing and stitch the raw edges together.', 'Coil the covered strip tightly into a small centre circle and secure it with a few stitches.', 'Continue wrapping the strip around the coil, keeping the edges aligned.', 'Zigzag stitch between each coil until the trivet reaches the size you want.', 'Tuck the final end under the coil and stitch it securely in place.'] }
+    {
+        title: "A little basket from leftover yarn",
+        description:
+            "Turn a few spare skeins into a soft catch-all basket for your desk or bedside.",
+        category: "Crochet",
+        difficulty: "Beginner",
+        minutes: 90,
+        cover: "photo-1578749556568-bc2c40e68b61",
+        materials: [{ name: "Cotton yarn", quantity: "2 medium skeins" }],
+        tools: ["5 mm crochet hook"],
+        steps: [
+            "Make a small magic ring and work six single crochets into it.",
+            "Increase evenly until the base is the size you like.",
+            "Work one stitch into each stitch to build the sides.",
+            "Fasten off and weave in the ends.",
+        ],
+    },
+    {
+        title: "Patchwork pocket pouch",
+        description: "Give small fabric scraps a second life in a useful lined pouch.",
+        category: "Sewing",
+        difficulty: "Beginner",
+        minutes: 75,
+        cover: "photo-1776969824708-9d72e5b0e063",
+        materials: [{ name: "Cotton fabric", quantity: "Two pieces, 25 × 18 cm" }, {
+            name: "Thread",
+            quantity: "About 1 m",
+        }],
+        tools: ["Sewing machine or needle", "Scissors", "Iron"],
+        steps: [
+            "Cut two outer and two lining pieces to the same size.",
+            "Place one outer and one lining piece right sides together and sew the top edge.",
+            "Repeat for the other side, then join the pieces around the sides and bottom.",
+            "Turn the pouch right side out, press the top edge, and stitch it closed.",
+        ],
+    },
+    {
+        title: "Painted garden pebble markers",
+        description:
+            "Use leftover paint to make bright markers for pots, seedlings, or a windowsill garden.",
+        category: "Painting",
+        difficulty: "Beginner",
+        minutes: 40,
+        cover: "photo-1513364776144-60967b0f800f",
+        materials: [{ name: "Smooth pebbles", quantity: "3–5 clean stones" }, {
+            name: "Acrylic paint",
+            quantity: "A few colours",
+        }],
+        tools: ["Small paintbrushes", "Water cup"],
+        steps: [
+            "Wash the stones and let them dry completely.",
+            "Paint a base colour on each stone and let it dry.",
+            "Add simple plant names, patterns, or little illustrations.",
+            "Let the paint dry before placing the markers in pots.",
+        ],
+    },
+    {
+        title: "Embroidered botanical bookmark",
+        description:
+            "Stitch a small leafy motif onto a fabric bookmark using thread and scraps you may already have.",
+        category: "Embroidery",
+        difficulty: "Beginner",
+        minutes: 60,
+        cover: "photo-1452860606245-08befc0ff44b",
+        materials: [{ name: "Cotton fabric", quantity: "Two pieces, about 6 × 18 cm" }, {
+            name: "Embroidery floss",
+            quantity: "A few colours",
+        }],
+        tools: ["Embroidery needle", "Scissors", "Iron"],
+        steps: [
+            "Cut two matching fabric strips and press the edges inward.",
+            "Sketch a simple stem and leaf pattern lightly on the front.",
+            "Use a backstitch for the stem and detached chain stitches for leaves.",
+            "Place the backing piece behind the front and stitch around the edge.",
+            "Trim loose threads and press the bookmark flat.",
+        ],
+    },
+    {
+        title: "Beaded keepsake key ring",
+        description:
+            "Turn a handful of leftover beads into a colourful everyday key ring or bag charm.",
+        category: "Jewelry making",
+        difficulty: "Beginner",
+        minutes: 30,
+        cover: "photo-1535632066927-ab7c9ab60908",
+        materials: [{ name: "Assorted beads", quantity: "About 20–30 beads" }, {
+            name: "Cord or beading wire",
+            quantity: "25 cm",
+        }],
+        tools: ["Key ring finding", "Small scissors", "Flat-nose pliers"],
+        steps: [
+            "Choose a colour order and lay the beads out before stringing.",
+            "Fold the cord in half and thread both ends through the key ring.",
+            "Add beads to both strands, checking that the pattern stays balanced.",
+            "Tie a secure double knot and trim the ends, leaving a short tail.",
+            "If using wire, crimp the end securely with pliers instead of tying a knot.",
+        ],
+    },
+    {
+        title: "Coiled scrap-fabric trivet",
+        description:
+            "Wrap and stitch narrow fabric strips into a useful, colourful trivet for warm dishes.",
+        category: "Sewing",
+        difficulty: "Intermediate",
+        minutes: 120,
+        cover: "photo-1452860606245-08befc0ff44b",
+        materials: [
+            { name: "Cotton fabric scraps", quantity: "Several long strips, 2–3 cm wide" },
+            { name: "Cotton thread", quantity: "As needed" },
+        ],
+        tools: ["Sewing machine with zigzag stitch", "Clothespins", "Scissors"],
+        steps: [
+            "Join fabric strips end to end and press them into a long band.",
+            "Fold the band lengthwise with the right side showing and stitch the raw edges together.",
+            "Coil the covered strip tightly into a small centre circle and secure it with a few stitches.",
+            "Continue wrapping the strip around the coil, keeping the edges aligned.",
+            "Zigzag stitch between each coil until the trivet reaches the size you want.",
+            "Tuck the final end under the coil and stitch it securely in place.",
+        ],
+    },
 ];
-const insertDemo = db.prepare(`INSERT INTO projects(creator_name,title,description,category,difficulty,minutes,cover_image,materials,tools,steps,demo) VALUES(?,?,?,?,?,?,?,?,?,?,1)`);
-const hasDemo = db.prepare('SELECT 1 FROM projects WHERE demo=1 AND title=?');
-const updateDemoCover = db.prepare('UPDATE projects SET cover_image=? WHERE demo=1 AND title=?');
+const insertDemo = db.prepare(
+    `INSERT INTO projects(creator_name,title,description,category,difficulty,minutes,cover_image,materials,tools,steps,demo) VALUES(?,?,?,?,?,?,?,?,?,?,1)`,
+);
+const hasDemo = db.prepare("SELECT 1 FROM projects WHERE demo=1 AND title=?");
+const updateDemoCover = db.prepare("UPDATE projects SET cover_image=? WHERE demo=1 AND title=?");
 for (const p of demos) {
     const cover = `https://images.unsplash.com/${p.cover}?auto=format&fit=crop&w=1200&q=85`;
     if (hasDemo.get(p.title)) {
         updateDemoCover.run(cover, p.title);
         continue;
     }
-    insertDemo.run('Craft Commons · sample',p.title,p.description,p.category,p.difficulty,p.minutes,cover,JSON.stringify(p.materials),JSON.stringify(p.tools),JSON.stringify(p.steps.map(text=>({text,image:''}))));
+    insertDemo.run(
+        "Craft Commons · sample",
+        p.title,
+        p.description,
+        p.category,
+        p.difficulty,
+        p.minutes,
+        cover,
+        JSON.stringify(p.materials),
+        JSON.stringify(p.tools),
+        JSON.stringify(p.steps.map((text) => ({ text, image: "" }))),
+    );
 }
 
-
-const hash = x =>
-    crypto.createHash('sha256').update(x).digest('hex');
-
+const hash = (x) => crypto.createHash("sha256").update(x).digest("hex");
 
 const send = (res, status, data, headers = {}) => {
     res.writeHead(status, {
-        'content-type': 'application/json',
-        'cache-control': 'no-store',
-        ...headers
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        ...headers,
     });
 
     res.end(JSON.stringify(data));
 };
 
-
 const cookie = (token, max) =>
-    `cc_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${max}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
-
+    `cc_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${max}${
+        process.env.NODE_ENV === "production" ? "; Secure" : ""
+    }`;
 
 async function body(req) {
-    let s = '';
+    let s = "";
 
     for await (const c of req) {
         s += c;
     }
 
     if (s.length > 12e6) {
-        throw Error('Request too large');
+        throw Error("Request too large");
     }
 
-    return JSON.parse(s || '{}');
+    return JSON.parse(s || "{}");
 }
 
-
 function user(req) {
-    const token = (req.headers.cookie || '')
+    const token = (req.headers.cookie || "")
         .match(/(?:^|; )cc_session=([^;]+)/)?.[1];
 
     if (!token) {
@@ -189,18 +310,13 @@ function user(req) {
     return row || null;
 }
 
-
 const server = http.createServer(async (req, res) => {
-
     try {
-
-        const url = new URL(req.url, 'http://localhost');
-
+        const url = new URL(req.url, "http://localhost");
 
         // Get current user
 
-        if (req.method === 'GET' && url.pathname === '/api/me') {
-
+        if (req.method === "GET" && url.pathname === "/api/me") {
             const u = user(req);
 
             return send(res, 200, {
@@ -211,21 +327,19 @@ const server = http.createServer(async (req, res) => {
                         displayName: u.name,
                         bio: u.bio,
                         location: u.location,
-                        profileImage: u.photo
+                        profileImage: u.photo,
                     }
-                    : null
+                    : null,
             });
         }
 
-
         // Sign up
 
-        if (req.method === 'POST' && url.pathname === '/api/signup') {
-
+        if (req.method === "POST" && url.pathname === "/api/signup") {
             const b = await body(req),
-                email = String(b.email || '').trim().toLowerCase(),
-                name = String(b.displayName || '').trim(),
-                password = String(b.password || '');
+                email = String(b.email || "").trim().toLowerCase(),
+                name = String(b.displayName || "").trim(),
+                password = String(b.password || "");
 
             if (
                 !/^\S+@\S+\.\S+$/.test(email) ||
@@ -233,118 +347,112 @@ const server = http.createServer(async (req, res) => {
                 password.length < 10
             ) {
                 return send(res, 400, {
-                    error: 'Enter a valid email, display name, and password of at least 10 characters.'
+                    error:
+                        "Enter a valid email, display name, and password of at least 10 characters.",
                 });
             }
 
-            const salt = crypto.randomBytes(16).toString('hex'),
-                pass = salt + ':' + crypto.scryptSync(password, salt, 64).toString('hex');
+            const salt = crypto.randomBytes(16).toString("hex"),
+                pass = salt + ":" + crypto.scryptSync(password, salt, 64).toString("hex");
 
             let id;
 
             try {
                 id = db.prepare(
-                    'INSERT INTO users(email,pass,name) VALUES(?,?,?)'
+                    "INSERT INTO users(email,pass,name) VALUES(?,?,?)",
                 ).run(email, pass, name).lastInsertRowid;
-
             } catch {
                 return send(res, 409, {
-                    error: 'An account with this email already exists.'
+                    error: "An account with this email already exists.",
                 });
             }
 
-            const t = crypto.randomBytes(32).toString('hex');
+            const t = crypto.randomBytes(32).toString("hex");
 
-            db.prepare('INSERT INTO sessions VALUES(?,?,?)')
+            db.prepare("INSERT INTO sessions VALUES(?,?,?)")
                 .run(hash(t), id, Date.now() + 604800000);
 
             return send(res, 201, {
                 user: {
                     id,
                     email,
-                    displayName: name
-                }
+                    displayName: name,
+                },
             }, {
-                'set-cookie': cookie(t, 604800)
+                "set-cookie": cookie(t, 604800),
             });
         }
 
-
         // Sign in
 
-        if (req.method === 'POST' && url.pathname === '/api/signin') {
-
+        if (req.method === "POST" && url.pathname === "/api/signin") {
             const b = await body(req),
                 u = db.prepare(
-                    'SELECT * FROM users WHERE email=?'
-                ).get(String(b.email || '').trim().toLowerCase());
+                    "SELECT * FROM users WHERE email=?",
+                ).get(String(b.email || "").trim().toLowerCase());
 
             if (!u) {
                 return send(res, 401, {
-                    error: 'Email or password is incorrect.'
+                    error: "Email or password is incorrect.",
                 });
             }
 
-            const [salt, digest] = u.pass.split(':'),
+            const [salt, digest] = u.pass.split(":"),
                 attempt = crypto.scryptSync(
-                    String(b.password || ''),
+                    String(b.password || ""),
                     salt,
-                    64
+                    64,
                 );
 
-            if (!crypto.timingSafeEqual(attempt, Buffer.from(digest, 'hex'))) {
+            if (!crypto.timingSafeEqual(attempt, Buffer.from(digest, "hex"))) {
                 return send(res, 401, {
-                    error: 'Email or password is incorrect.'
+                    error: "Email or password is incorrect.",
                 });
             }
 
-            const t = crypto.randomBytes(32).toString('hex');
+            const t = crypto.randomBytes(32).toString("hex");
 
-            db.prepare('INSERT INTO sessions VALUES(?,?,?)')
+            db.prepare("INSERT INTO sessions VALUES(?,?,?)")
                 .run(hash(t), u.id, Date.now() + 604800000);
 
             return send(res, 200, {
                 user: {
                     id: u.id,
                     email: u.email,
-                    displayName: u.name
-                }
+                    displayName: u.name,
+                },
             }, {
-                'set-cookie': cookie(t, 604800)
+                "set-cookie": cookie(t, 604800),
             });
         }
 
-
         // Sign out
 
-        if (req.method === 'POST' && ['/api/signout', '/api/logout'].includes(url.pathname)) {
-
+        if (req.method === "POST" && ["/api/signout", "/api/logout"].includes(url.pathname)) {
             const u = user(req),
-                token = (req.headers.cookie || '')
+                token = (req.headers.cookie || "")
                     .match(/(?:^|; )cc_session=([^;]+)/)?.[1];
 
             if (token) {
-                db.prepare('DELETE FROM sessions WHERE token=?')
+                db.prepare("DELETE FROM sessions WHERE token=?")
                     .run(hash(token));
             }
 
             return send(res, 200, {
-                ok: true
+                ok: true,
             }, {
-                'set-cookie': cookie('', 0)
+                "set-cookie": cookie("", 0),
             });
         }
 
-
         // Update profile
 
-        if (req.method === 'PATCH' && url.pathname === '/api/profile') {
-
+        if (req.method === "PATCH" && url.pathname === "/api/profile") {
             const u = user(req);
 
             if (!u) {
                 return send(res, 401, {
-                    error: 'Sign in to update your profile.'
+                    error: "Sign in to update your profile.",
                 });
             }
 
@@ -356,38 +464,38 @@ const server = http.createServer(async (req, res) => {
                 WHERE id=?
             `).run(
                 String(b.displayName || u.name).slice(0, 60),
-                String(b.bio || '').slice(0, 300),
-                String(b.location || '').slice(0, 100),
-                String(b.profileImage || '').slice(0, 500),
-                u.id
+                String(b.bio || "").slice(0, 300),
+                String(b.location || "").slice(0, 100),
+                String(b.profileImage || "").slice(0, 500),
+                u.id,
             );
 
             return send(res, 200, {
-                ok: true
+                ok: true,
             });
         }
 
-
         // Create a listing
 
-        if (req.method === 'POST' && url.pathname === '/api/listings') {
-
+        if (req.method === "POST" && url.pathname === "/api/listings") {
             const u = user(req);
 
             if (!u) {
                 return send(res, 401, {
-                    error: 'Sign in to share supplies.'
+                    error: "Sign in to share supplies.",
                 });
             }
 
             const b = await body(req);
-            const image = String(b.image || '');
-            const inlineImage = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image);
+            const image = String(b.image || "");
+            const inlineImage = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+                image,
+            );
             const imageReference = /^photo-[A-Za-z0-9-]+$/.test(image);
 
             if (image && ((!inlineImage && !imageReference) || image.length > 2_000_000)) {
                 return send(res, 400, {
-                    error: 'Choose an image under 1.5 MB or remove it and use the default photo.'
+                    error: "Choose an image under 1.5 MB or remove it and use the default photo.",
                 });
             }
 
@@ -399,7 +507,7 @@ const server = http.createServer(async (req, res) => {
                 !b.location
             ) {
                 return send(res, 400, {
-                    error: 'Complete the required listing details.'
+                    error: "Complete the required listing details.",
                 });
             }
 
@@ -426,34 +534,32 @@ const server = http.createServer(async (req, res) => {
                 b.description,
                 b.category,
                 b.material,
-                b.quantity || '',
-                b.condition || '',
+                b.quantity || "",
+                b.condition || "",
                 Number(b.price) || 0,
-                'available',
-                b.availability || 'donation',
-                b.exchangeFor || '',
+                "available",
+                b.availability || "donation",
+                b.exchangeFor || "",
                 b.location,
-                image
+                image,
             );
 
             return send(res, 201, {
-                id: result.lastInsertRowid
+                id: result.lastInsertRowid,
             });
         }
 
-
         // Get all listings
 
-        if (req.method === 'GET' && url.pathname === '/api/listings') {
-
-            const limit = Math.min(60, Math.max(1, Number(url.searchParams.get('limit')) || 60));
-            const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
-            const mine = url.searchParams.get('mine') === '1';
+        if (req.method === "GET" && url.pathname === "/api/listings") {
+            const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 60));
+            const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+            const mine = url.searchParams.get("mine") === "1";
             const currentUser = mine ? user(req) : null;
 
             if (mine && !currentUser) {
                 return send(res, 401, {
-                    error: 'Sign in to view your listings.'
+                    error: "Sign in to view your listings.",
                 });
             }
 
@@ -462,101 +568,90 @@ const server = http.createServer(async (req, res) => {
                 FROM listings l
                 JOIN users u ON u.id = l.owner_id
                 WHERE l.availability != 'Claimed'
-                ${mine ? 'AND l.owner_id = ?' : ''}
+                ${mine ? "AND l.owner_id = ?" : ""}
                 ORDER BY l.created DESC
                 LIMIT ? OFFSET ?
             `).all(
-                ...(mine
-                    ? [currentUser.id, limit + 1, offset]
-                    : [limit + 1, offset])
+                ...(mine ? [currentUser.id, limit + 1, offset] : [limit + 1, offset]),
             );
             const hasMore = rows.length > limit;
             if (hasMore) rows.pop();
             return send(res, 200, { listings: rows, hasMore });
         }
 
-
         // Request a supply
 
-        if (req.method === 'POST' && url.pathname === '/api/requests') {
-
+        if (req.method === "POST" && url.pathname === "/api/requests") {
             const u = user(req);
 
             if (!u) {
                 return send(res, 401, {
-                    error: 'Sign in to request supplies.'
+                    error: "Sign in to request supplies.",
                 });
             }
 
             const b = await body(req),
                 listing = db.prepare(
-                    'SELECT * FROM listings WHERE id=?'
+                    "SELECT * FROM listings WHERE id=?",
                 ).get(Number(b.listingId));
 
             if (!listing) {
                 return send(res, 404, {
-                    error: 'This listing is no longer available.'
+                    error: "This listing is no longer available.",
                 });
             }
 
             if (listing.owner_id === u.id) {
                 return send(res, 400, {
-                    error: 'You cannot request your own listing.'
+                    error: "You cannot request your own listing.",
                 });
             }
 
-            if (listing.availability !== 'available') {
+            if (listing.availability !== "available") {
                 return send(res, 409, {
-                    error: 'This supply is no longer available.'
+                    error: "This supply is no longer available.",
                 });
             }
 
             try {
-
                 const result = db.prepare(`
                     INSERT INTO requests(listing_id,requester_id,message)
                     VALUES(?,?,?)
                 `).run(
                     listing.id,
                     u.id,
-                    String(b.message || '').slice(0, 500)
+                    String(b.message || "").slice(0, 500),
                 );
 
                 return send(res, 201, {
                     id: result.lastInsertRowid,
-                    status: 'Pending'
+                    status: "Pending",
                 });
-
             } catch {
-
                 return send(res, 409, {
-                    error: 'You already requested this supply.'
+                    error: "You already requested this supply.",
                 });
             }
         }
 
-
         // Manage supply requests
 
-        if (url.pathname.startsWith('/api/requests')) {
-
+        if (url.pathname.startsWith("/api/requests")) {
             const u = user(req);
 
             if (!u) {
                 return send(res, 401, {
-                    error: 'Sign in to view requests.'
+                    error: "Sign in to view requests.",
                 });
             }
 
             const m = url.pathname.match(
-                /^\/api\/requests\/(\d+)\/(accept|decline|cancel|complete)$/
+                /^\/api\/requests\/(\d+)\/(accept|decline|cancel|complete)$/,
             );
-
 
             // Get requests
 
-            if (req.method === 'GET') {
-
+            if (req.method === "GET") {
                 const rows = db.prepare(`
                     SELECT
                         r.*,
@@ -575,15 +670,13 @@ const server = http.createServer(async (req, res) => {
                 `).all(u.id, u.id);
 
                 return send(res, 200, {
-                    requests: rows
+                    requests: rows,
                 });
             }
 
-
             // Handle request actions
 
-            if (m && req.method === 'POST') {
-
+            if (m && req.method === "POST") {
                 const r = db.prepare(`
                     SELECT
                         r.*,
@@ -596,45 +689,43 @@ const server = http.createServer(async (req, res) => {
 
                 if (!r) {
                     return send(res, 404, {
-                        error: 'Request not found.'
+                        error: "Request not found.",
                     });
                 }
 
                 const action = m[2];
 
                 if (
-                    (action === 'cancel' && r.requester_id !== u.id) ||
+                    (action === "cancel" && r.requester_id !== u.id) ||
                     (
-                        ['accept', 'decline', 'complete'].includes(action) &&
+                        ["accept", "decline", "complete"].includes(action) &&
                         r.owner_id !== u.id
                     )
                 ) {
                     return send(res, 403, {
-                        error: 'Only the relevant requester or listing owner can do that.'
+                        error: "Only the relevant requester or listing owner can do that.",
                     });
                 }
 
                 const states = {
-                    accept: ['Pending', 'Accepted'],
-                    decline: ['Pending', 'Declined'],
-                    cancel: ['Pending', 'Cancelled'],
-                    complete: ['Accepted', 'Completed']
+                    accept: ["Pending", "Accepted"],
+                    decline: ["Pending", "Declined"],
+                    cancel: ["Pending", "Cancelled"],
+                    complete: ["Accepted", "Completed"],
                 };
 
                 const [from, to] = states[action];
 
                 if (r.status !== from) {
                     return send(res, 409, {
-                        error: 'This request can no longer be changed.'
+                        error: "This request can no longer be changed.",
                     });
                 }
 
-                db.prepare('UPDATE requests SET status=? WHERE id=?')
+                db.prepare("UPDATE requests SET status=? WHERE id=?")
                     .run(to, r.id);
 
-
-                if (action === 'accept') {
-
+                if (action === "accept") {
                     db.prepare(`
                         UPDATE listings
                         SET availability='Reserved'
@@ -642,13 +733,11 @@ const server = http.createServer(async (req, res) => {
                     `).run(r.listing_id);
                 }
 
-
                 if (
-                    action === 'decline' ||
-                    action === 'cancel' ||
-                    action === 'complete'
+                    action === "decline" ||
+                    action === "cancel" ||
+                    action === "complete"
                 ) {
-
                     db.prepare(`
                         UPDATE listings
                         SET availability='Available'
@@ -656,9 +745,7 @@ const server = http.createServer(async (req, res) => {
                     `).run(r.listing_id);
                 }
 
-
-                if (action === 'complete') {
-
+                if (action === "complete") {
                     db.prepare(`
                         UPDATE listings
                         SET availability='Claimed'
@@ -667,25 +754,22 @@ const server = http.createServer(async (req, res) => {
                 }
 
                 return send(res, 200, {
-                    status: to
+                    status: to,
                 });
             }
         }
 
-
         // Password recovery
 
-        if (req.method === 'POST' && url.pathname === '/api/recovery') {
-
+        if (req.method === "POST" && url.pathname === "/api/recovery") {
             const b = await body(req),
-                email = String(b.email || '').trim().toLowerCase(),
+                email = String(b.email || "").trim().toLowerCase(),
                 u = db.prepare(
-                    'SELECT id FROM users WHERE email=?'
+                    "SELECT id FROM users WHERE email=?",
                 ).get(email);
 
             if (u) {
-
-                const token = crypto.randomBytes(24).toString('hex');
+                const token = crypto.randomBytes(24).toString("hex");
 
                 db.prepare(`
                     CREATE TABLE IF NOT EXISTS recovery (
@@ -695,53 +779,52 @@ const server = http.createServer(async (req, res) => {
                     )
                 `);
 
-                db.prepare('INSERT OR REPLACE INTO recovery VALUES(?,?,?)')
+                db.prepare("INSERT OR REPLACE INTO recovery VALUES(?,?,?)")
                     .run(
                         email,
                         hash(token),
-                        Date.now() + 900000
+                        Date.now() + 900000,
                     );
 
                 console.log(
-                    `Password recovery token for ${email}: ${token} (15 minutes)`
+                    `Password recovery token for ${email}: ${token} (15 minutes)`,
                 );
             }
 
             return send(res, 200, {
-                message: 'If that email belongs to an account, recovery instructions will be sent.'
+                message: "If that email belongs to an account, recovery instructions will be sent.",
             });
         }
 
-
         // Reset password
 
-        if (req.method === 'POST' && url.pathname === '/api/recovery/reset') {
-
+        if (req.method === "POST" && url.pathname === "/api/recovery/reset") {
             const b = await body(req),
-                email = String(b.email || '').trim().toLowerCase(),
+                email = String(b.email || "").trim().toLowerCase(),
                 row = db.prepare(
-                    'SELECT * FROM recovery WHERE email=? AND expires>?'
+                    "SELECT * FROM recovery WHERE email=? AND expires>?",
                 ).get(email, Date.now());
 
             if (
                 !row ||
-                hash(String(b.token || '')) !== row.token ||
-                String(b.password || '').length < 10
+                hash(String(b.token || "")) !== row.token ||
+                String(b.password || "").length < 10
             ) {
                 return send(res, 400, {
-                    error: 'The recovery link is invalid or expired, or the new password is too short.'
+                    error:
+                        "The recovery link is invalid or expired, or the new password is too short.",
                 });
             }
 
-            const salt = crypto.randomBytes(16).toString('hex');
+            const salt = crypto.randomBytes(16).toString("hex");
 
-            db.prepare('UPDATE users SET pass=? WHERE email=?')
+            db.prepare("UPDATE users SET pass=? WHERE email=?")
                 .run(
-                    salt + ':' + crypto.scryptSync(b.password, salt, 64).toString('hex'),
-                    email
+                    salt + ":" + crypto.scryptSync(b.password, salt, 64).toString("hex"),
+                    email,
                 );
 
-            db.prepare('DELETE FROM recovery WHERE email=?')
+            db.prepare("DELETE FROM recovery WHERE email=?")
                 .run(email);
 
             db.prepare(`
@@ -752,29 +835,59 @@ const server = http.createServer(async (req, res) => {
             `).run(email);
 
             return send(res, 200, {
-                ok: true
+                ok: true,
             });
         }
 
-
         // Projects discovery, details, and community actions
-        const projectPath = url.pathname.replace(/\/+$/, '').match(/^\/api\/projects(?:\/(\d+))?(?:\/(like|save|comments|report))?$/);
+        const projectPath = url.pathname.replace(/\/+$/, "").match(
+            /^\/api\/projects(?:\/(\d+))?(?:\/(like|save|comments|report))?$/,
+        );
         if (projectPath) {
             const [, projectId, action] = projectPath;
             const currentUser = user(req);
-            const validProjectImage = value => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(String(value || ''));
-            const projectCategories = ['Crochet','Knitting','Sewing','Jewelry making','Painting','Drawing','Pottery','Basket weaving','Embroidery','Woodworking','Other crafts'];
-            const serializeProject = row => row && ({
-                ...row,
-                gallery: JSON.parse(row.gallery || '[]'),
-                materials: JSON.parse(row.materials || '[]'),
-                tools: JSON.parse(row.tools || '[]'),
-                substitutions: JSON.parse(row.substitutions || '[]'),
-                steps: JSON.parse(row.steps || '[]'),
-                isLiked: currentUser ? Boolean(db.prepare('SELECT 1 FROM project_likes WHERE project_id=? AND user_id=?').get(row.id,currentUser.id)) : false,
-                isSaved: currentUser ? Boolean(db.prepare('SELECT 1 FROM project_saves WHERE project_id=? AND user_id=?').get(row.id,currentUser.id)) : false
-            });
-            const projectById = id => db.prepare(`
+            const validProjectImage = (value) =>
+                /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+                    String(value || ""),
+                );
+            const projectCategories = [
+                "Crochet",
+                "Knitting",
+                "Sewing",
+                "Jewelry making",
+                "Painting",
+                "Drawing",
+                "Pottery",
+                "Basket weaving",
+                "Embroidery",
+                "Woodworking",
+                "Other crafts",
+            ];
+            const serializeProject = (row) =>
+                row && ({
+                    ...row,
+                    gallery: JSON.parse(row.gallery || "[]"),
+                    materials: JSON.parse(row.materials || "[]"),
+                    tools: JSON.parse(row.tools || "[]"),
+                    substitutions: JSON.parse(row.substitutions || "[]"),
+                    steps: JSON.parse(row.steps || "[]"),
+                    isLiked: currentUser
+                        ? Boolean(
+                            db.prepare(
+                                "SELECT 1 FROM project_likes WHERE project_id=? AND user_id=?",
+                            ).get(row.id, currentUser.id),
+                        )
+                        : false,
+                    isSaved: currentUser
+                        ? Boolean(
+                            db.prepare(
+                                "SELECT 1 FROM project_saves WHERE project_id=? AND user_id=?",
+                            ).get(row.id, currentUser.id),
+                        )
+                        : false,
+                });
+            const projectById = (id) =>
+                db.prepare(`
                 SELECT p.*, (SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,
                        (SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,
                        (SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments
@@ -782,139 +895,340 @@ const server = http.createServer(async (req, res) => {
             `).get(Number(id));
             const requiredUser = () => {
                 if (currentUser) return false;
-                send(res,401,{error:'Sign in to continue.'});
+                send(res, 401, { error: "Sign in to continue." });
                 return true;
             };
 
-            if (req.method === 'GET' && !projectId) {
-                const limit=Math.min(60,Math.max(1,Number(url.searchParams.get('limit'))||36));
-                const offset=Math.max(0,Number(url.searchParams.get('offset'))||0);
-                const search=`%${String(url.searchParams.get('q')||'').trim().slice(0,100)}%`;
-                const material=`%${String(url.searchParams.get('material')||'').trim().slice(0,80)}%`;
-                const category=url.searchParams.get('category')||'';
-                const difficulty=url.searchParams.get('difficulty')||'';
-                const minMinutes=Number(url.searchParams.get('minMinutes'))||0;
-                const maxMinutes=Number(url.searchParams.get('maxMinutes'))||0;
-                const sort=url.searchParams.get('sort')||'recent';
-                const order=sort==='popular'?'likes DESC, p.created DESC':sort==='easy'?"CASE p.difficulty WHEN 'Beginner' THEN 0 WHEN 'Intermediate' THEN 1 ELSE 2 END, p.created DESC":'p.created DESC';
-                const rows=db.prepare(`SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE (p.title LIKE ? OR p.description LIKE ? OR p.category LIKE ? OR p.materials LIKE ?) AND (?='' OR p.category=?) AND (?='' OR p.difficulty=?) AND (?=0 OR p.minutes>=?) AND (?=0 OR p.minutes<=?) AND (?='%%' OR p.materials LIKE ?) ORDER BY ${order} LIMIT ? OFFSET ?`).all(search,search,search,search,category,category,difficulty,difficulty,minMinutes,minMinutes,maxMinutes,maxMinutes,material,material,limit+1,offset);
-                const hasMore=rows.length>limit;if(hasMore)rows.pop();
-                return send(res,200,{projects:rows.map(serializeProject),hasMore});
+            if (req.method === "GET" && !projectId) {
+                const limit = Math.min(
+                    60,
+                    Math.max(1, Number(url.searchParams.get("limit")) || 36),
+                );
+                const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+                const search = `%${String(url.searchParams.get("q") || "").trim().slice(0, 100)}%`;
+                const material = `%${
+                    String(url.searchParams.get("material") || "").trim().slice(0, 80)
+                }%`;
+                const category = url.searchParams.get("category") || "";
+                const difficulty = url.searchParams.get("difficulty") || "";
+                const minMinutes = Number(url.searchParams.get("minMinutes")) || 0;
+                const maxMinutes = Number(url.searchParams.get("maxMinutes")) || 0;
+                const sort = url.searchParams.get("sort") || "recent";
+                const order = sort === "popular"
+                    ? "likes DESC, p.created DESC"
+                    : sort === "easy"
+                    ? "CASE p.difficulty WHEN 'Beginner' THEN 0 WHEN 'Intermediate' THEN 1 ELSE 2 END, p.created DESC"
+                    : "p.created DESC";
+                const rows = db.prepare(
+                    `SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE (p.title LIKE ? OR p.description LIKE ? OR p.category LIKE ? OR p.materials LIKE ?) AND (?='' OR p.category=?) AND (?='' OR p.difficulty=?) AND (?=0 OR p.minutes>=?) AND (?=0 OR p.minutes<=?) AND (?='%%' OR p.materials LIKE ?) ORDER BY ${order} LIMIT ? OFFSET ?`,
+                ).all(
+                    search,
+                    search,
+                    search,
+                    search,
+                    category,
+                    category,
+                    difficulty,
+                    difficulty,
+                    minMinutes,
+                    minMinutes,
+                    maxMinutes,
+                    maxMinutes,
+                    material,
+                    material,
+                    limit + 1,
+                    offset,
+                );
+                const hasMore = rows.length > limit;
+                if (hasMore) rows.pop();
+                return send(res, 200, { projects: rows.map(serializeProject), hasMore });
             }
 
-            if (req.method === 'POST' && !projectId) {
-                if(requiredUser())return;
-                const b=await body(req);
-                const validSteps=Array.isArray(b.steps)?b.steps.filter(x=>x&&String(x.text||'').trim()).slice(0,40):[];
-                const materials=Array.isArray(b.materials)?b.materials.filter(x=>x&&String(x.name||'').trim()).slice(0,30):[];
-                if(!String(b.title||'').trim()||!String(b.description||'').trim()||!projectCategories.includes(b.category)||!['Beginner','Intermediate','Advanced'].includes(b.difficulty)||!Number.isInteger(Number(b.minutes))||Number(b.minutes)<1||!validProjectImage(b.coverImage)||!materials.length||validSteps.length<3)return send(res,400,{error:'Add a title, description, craft, difficulty, time, cover photo, materials, and at least three complete steps.'});
-                const images=[b.coverImage,...(Array.isArray(b.gallery)?b.gallery:[]),...validSteps.map(x=>x.image||'')].filter(Boolean);
-                if(images.some(x=>!validProjectImage(x)||String(x).length>1800000)||images.length>9)return send(res,400,{error:'Project photos must be images under about 1.3 MB each, with no more than 9 photos total.'});
-                const result=db.prepare('INSERT INTO projects(creator_id,creator_name,title,description,category,difficulty,minutes,cover_image,gallery,materials,tools,substitutions,steps) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(currentUser.id,currentUser.name,String(b.title).trim().slice(0,100),String(b.description).trim().slice(0,1500),String(b.category).slice(0,50),b.difficulty,Number(b.minutes),b.coverImage,JSON.stringify((Array.isArray(b.gallery)?b.gallery:[]).slice(0,5)),JSON.stringify(materials),JSON.stringify((Array.isArray(b.tools)?b.tools:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify((Array.isArray(b.substitutions)?b.substitutions:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify(validSteps));
-                return send(res,201,{project:serializeProject(projectById(result.lastInsertRowid))});
+            if (req.method === "POST" && !projectId) {
+                if (requiredUser()) return;
+                const b = await body(req);
+                const validSteps = Array.isArray(b.steps)
+                    ? b.steps.filter((x) => x && String(x.text || "").trim()).slice(0, 40)
+                    : [];
+                const materials = Array.isArray(b.materials)
+                    ? b.materials.filter((x) => x && String(x.name || "").trim()).slice(0, 30)
+                    : [];
+                if (
+                    !String(b.title || "").trim() || !String(b.description || "").trim() ||
+                    !projectCategories.includes(b.category) ||
+                    !["Beginner", "Intermediate", "Advanced"].includes(b.difficulty) ||
+                    !Number.isInteger(Number(b.minutes)) || Number(b.minutes) < 1 ||
+                    !validProjectImage(b.coverImage) || !materials.length || validSteps.length < 3
+                ) {
+                    return send(res, 400, {
+                        error:
+                            "Add a title, description, craft, difficulty, time, cover photo, materials, and at least three complete steps.",
+                    });
+                }
+                const images = [
+                    b.coverImage,
+                    ...(Array.isArray(b.gallery) ? b.gallery : []),
+                    ...validSteps.map((x) => x.image || ""),
+                ].filter(Boolean);
+                if (
+                    images.some((x) => !validProjectImage(x) || String(x).length > 1800000) ||
+                    images.length > 9
+                ) {
+                    return send(res, 400, {
+                        error:
+                            "Project photos must be images under about 1.3 MB each, with no more than 9 photos total.",
+                    });
+                }
+                const result = db.prepare(
+                    "INSERT INTO projects(creator_id,creator_name,title,description,category,difficulty,minutes,cover_image,gallery,materials,tools,substitutions,steps) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ).run(
+                    currentUser.id,
+                    currentUser.name,
+                    String(b.title).trim().slice(0, 100),
+                    String(b.description).trim().slice(0, 1500),
+                    String(b.category).slice(0, 50),
+                    b.difficulty,
+                    Number(b.minutes),
+                    b.coverImage,
+                    JSON.stringify((Array.isArray(b.gallery) ? b.gallery : []).slice(0, 5)),
+                    JSON.stringify(materials),
+                    JSON.stringify(
+                        (Array.isArray(b.tools) ? b.tools : []).filter((x) => String(x).trim())
+                            .slice(0, 20),
+                    ),
+                    JSON.stringify(
+                        (Array.isArray(b.substitutions) ? b.substitutions : []).filter((x) =>
+                            String(x).trim()
+                        ).slice(0, 20),
+                    ),
+                    JSON.stringify(validSteps),
+                );
+                return send(res, 201, {
+                    project: serializeProject(projectById(result.lastInsertRowid)),
+                });
             }
 
-            if(projectId && req.method==='GET' && !action){const row=projectById(projectId);return row?send(res,200,{project:serializeProject(row)}):send(res,404,{error:'Project not found.'})}
-            if(projectId && action==='comments' && req.method==='GET'){
-                if(!projectById(projectId))return send(res,404,{error:'Project not found.'});
-                const comments=db.prepare('SELECT c.id,c.message,c.created,u.name creator FROM project_comments c JOIN users u ON u.id=c.user_id WHERE c.project_id=? ORDER BY c.created DESC LIMIT 100').all(Number(projectId));return send(res,200,{comments});
+            if (projectId && req.method === "GET" && !action) {
+                const row = projectById(projectId);
+                return row
+                    ? send(res, 200, { project: serializeProject(row) })
+                    : send(res, 404, { error: "Project not found." });
             }
-            if(projectId && action==='comments' && req.method==='POST'){
-                if(requiredUser())return;const b=await body(req),message=String(b.message||'').trim();if(!message||message.length>1000)return send(res,400,{error:'Write a comment under 1,000 characters.'});if(!projectById(projectId))return send(res,404,{error:'Project not found.'});db.prepare('INSERT INTO project_comments(project_id,user_id,message) VALUES(?,?,?)').run(Number(projectId),currentUser.id,message);return send(res,201,{ok:true});
+            if (projectId && action === "comments" && req.method === "GET") {
+                if (!projectById(projectId)) return send(res, 404, { error: "Project not found." });
+                const comments = db.prepare(
+                    "SELECT c.id,c.message,c.created,u.name creator FROM project_comments c JOIN users u ON u.id=c.user_id WHERE c.project_id=? ORDER BY c.created DESC LIMIT 100",
+                ).all(Number(projectId));
+                return send(res, 200, { comments });
             }
-            if(projectId && ['like','save'].includes(action) && req.method==='POST'){
-                if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});const table=action==='like'?'project_likes':'project_saves';const found=db.prepare(`SELECT 1 FROM ${table} WHERE project_id=? AND user_id=?`).get(Number(projectId),currentUser.id);if(found)db.prepare(`DELETE FROM ${table} WHERE project_id=? AND user_id=?`).run(Number(projectId),currentUser.id);else db.prepare(`INSERT INTO ${table}(project_id,user_id) VALUES(?,?)`).run(Number(projectId),currentUser.id);return send(res,200,{active:!found});
+            if (projectId && action === "comments" && req.method === "POST") {
+                if (requiredUser()) return;
+                const b = await body(req), message = String(b.message || "").trim();
+                if (!message || message.length > 1000) {
+                    return send(res, 400, { error: "Write a comment under 1,000 characters." });
+                }
+                if (!projectById(projectId)) return send(res, 404, { error: "Project not found." });
+                db.prepare("INSERT INTO project_comments(project_id,user_id,message) VALUES(?,?,?)")
+                    .run(Number(projectId), currentUser.id, message);
+                return send(res, 201, { ok: true });
             }
-            if(projectId && action==='report' && req.method==='POST'){
-                if(requiredUser())return;const b=await body(req),reason=String(b.reason||'').trim();if(!reason)return send(res,400,{error:'Choose a reason for the report.'});if(!projectById(projectId))return send(res,404,{error:'Project not found.'});db.prepare('INSERT OR REPLACE INTO project_reports(project_id,user_id,reason) VALUES(?,?,?)').run(Number(projectId),currentUser.id,reason.slice(0,500));return send(res,201,{ok:true});
+            if (projectId && ["like", "save"].includes(action) && req.method === "POST") {
+                if (requiredUser()) return;
+                const row = projectById(projectId);
+                if (!row) return send(res, 404, { error: "Project not found." });
+                const table = action === "like" ? "project_likes" : "project_saves";
+                const found = db.prepare(`SELECT 1 FROM ${table} WHERE project_id=? AND user_id=?`)
+                    .get(Number(projectId), currentUser.id);
+                if (found) {
+                    db.prepare(`DELETE FROM ${table} WHERE project_id=? AND user_id=?`).run(
+                        Number(projectId),
+                        currentUser.id,
+                    );
+                } else {db.prepare(`INSERT INTO ${table}(project_id,user_id) VALUES(?,?)`).run(
+                        Number(projectId),
+                        currentUser.id,
+                    );}
+                return send(res, 200, { active: !found });
             }
-            if(projectId && req.method==='PATCH' && !action){
-                if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});if(row.creator_id!==currentUser.id)return send(res,403,{error:'Only the project creator can edit this project.'});const b=await body(req);const validSteps=Array.isArray(b.steps)?b.steps.filter(x=>x&&String(x.text||'').trim()).slice(0,40):[];const materials=Array.isArray(b.materials)?b.materials.filter(x=>x&&String(x.name||'').trim()).slice(0,30):[];if(!String(b.title||'').trim()||!String(b.description||'').trim()||!projectCategories.includes(b.category)||!['Beginner','Intermediate','Advanced'].includes(b.difficulty)||!Number.isInteger(Number(b.minutes))||Number(b.minutes)<1||!validProjectImage(b.coverImage)||!materials.length||validSteps.length<3)return send(res,400,{error:'Complete the title, description, craft, difficulty, time, cover photo, materials, and at least three steps.'});const images=[b.coverImage,...(Array.isArray(b.gallery)?b.gallery:[]),...validSteps.map(x=>x.image||'')].filter(Boolean);if(images.some(x=>!validProjectImage(x)||String(x).length>1800000)||images.length>9)return send(res,400,{error:'Project photos must be images under about 1.3 MB each, with no more than 9 photos total.'});db.prepare("UPDATE projects SET title=?,description=?,category=?,difficulty=?,minutes=?,cover_image=?,gallery=?,materials=?,tools=?,substitutions=?,steps=?,updated=CURRENT_TIMESTAMP WHERE id=?").run(String(b.title).trim().slice(0,100),String(b.description).trim().slice(0,1500),String(b.category).slice(0,50),b.difficulty,Number(b.minutes),b.coverImage,JSON.stringify((Array.isArray(b.gallery)?b.gallery:[]).slice(0,5)),JSON.stringify(materials),JSON.stringify((Array.isArray(b.tools)?b.tools:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify((Array.isArray(b.substitutions)?b.substitutions:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify(validSteps),Number(projectId));return send(res,200,{project:serializeProject(projectById(projectId))});
+            if (projectId && action === "report" && req.method === "POST") {
+                if (requiredUser()) return;
+                const b = await body(req), reason = String(b.reason || "").trim();
+                if (!reason) return send(res, 400, { error: "Choose a reason for the report." });
+                if (!projectById(projectId)) return send(res, 404, { error: "Project not found." });
+                db.prepare(
+                    "INSERT OR REPLACE INTO project_reports(project_id,user_id,reason) VALUES(?,?,?)",
+                ).run(Number(projectId), currentUser.id, reason.slice(0, 500));
+                return send(res, 201, { ok: true });
             }
-            if(projectId && req.method==='DELETE' && !action){if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});if(row.creator_id!==currentUser.id)return send(res,403,{error:'Only the project creator can delete this project.'});db.prepare('DELETE FROM projects WHERE id=?').run(Number(projectId));return send(res,200,{ok:true})}
-            return send(res,405,{error:'Unsupported project action.'});
+            if (projectId && req.method === "PATCH" && !action) {
+                if (requiredUser()) return;
+                const row = projectById(projectId);
+                if (!row) return send(res, 404, { error: "Project not found." });
+                if (row.creator_id !== currentUser.id) {
+                    return send(res, 403, {
+                        error: "Only the project creator can edit this project.",
+                    });
+                }
+                const b = await body(req);
+                const validSteps = Array.isArray(b.steps)
+                    ? b.steps.filter((x) => x && String(x.text || "").trim()).slice(0, 40)
+                    : [];
+                const materials = Array.isArray(b.materials)
+                    ? b.materials.filter((x) => x && String(x.name || "").trim()).slice(0, 30)
+                    : [];
+                if (
+                    !String(b.title || "").trim() || !String(b.description || "").trim() ||
+                    !projectCategories.includes(b.category) ||
+                    !["Beginner", "Intermediate", "Advanced"].includes(b.difficulty) ||
+                    !Number.isInteger(Number(b.minutes)) || Number(b.minutes) < 1 ||
+                    !validProjectImage(b.coverImage) || !materials.length || validSteps.length < 3
+                ) {
+                    return send(res, 400, {
+                        error:
+                            "Complete the title, description, craft, difficulty, time, cover photo, materials, and at least three steps.",
+                    });
+                }
+                const images = [
+                    b.coverImage,
+                    ...(Array.isArray(b.gallery) ? b.gallery : []),
+                    ...validSteps.map((x) => x.image || ""),
+                ].filter(Boolean);
+                if (
+                    images.some((x) => !validProjectImage(x) || String(x).length > 1800000) ||
+                    images.length > 9
+                ) {
+                    return send(res, 400, {
+                        error:
+                            "Project photos must be images under about 1.3 MB each, with no more than 9 photos total.",
+                    });
+                }
+                db.prepare(
+                    "UPDATE projects SET title=?,description=?,category=?,difficulty=?,minutes=?,cover_image=?,gallery=?,materials=?,tools=?,substitutions=?,steps=?,updated=CURRENT_TIMESTAMP WHERE id=?",
+                ).run(
+                    String(b.title).trim().slice(0, 100),
+                    String(b.description).trim().slice(0, 1500),
+                    String(b.category).slice(0, 50),
+                    b.difficulty,
+                    Number(b.minutes),
+                    b.coverImage,
+                    JSON.stringify((Array.isArray(b.gallery) ? b.gallery : []).slice(0, 5)),
+                    JSON.stringify(materials),
+                    JSON.stringify(
+                        (Array.isArray(b.tools) ? b.tools : []).filter((x) => String(x).trim())
+                            .slice(0, 20),
+                    ),
+                    JSON.stringify(
+                        (Array.isArray(b.substitutions) ? b.substitutions : []).filter((x) =>
+                            String(x).trim()
+                        ).slice(0, 20),
+                    ),
+                    JSON.stringify(validSteps),
+                    Number(projectId),
+                );
+                return send(res, 200, { project: serializeProject(projectById(projectId)) });
+            }
+            if (projectId && req.method === "DELETE" && !action) {
+                if (requiredUser()) return;
+                const row = projectById(projectId);
+                if (!row) return send(res, 404, { error: "Project not found." });
+                if (row.creator_id !== currentUser.id) {
+                    return send(res, 403, {
+                        error: "Only the project creator can delete this project.",
+                    });
+                }
+                db.prepare("DELETE FROM projects WHERE id=?").run(Number(projectId));
+                return send(res, 200, { ok: true });
+            }
+            return send(res, 405, { error: "Unsupported project action." });
         }
 
-        if (req.method === 'GET' && url.pathname === '/api/my-projects') {
-            const currentUser=user(req);if(!currentUser)return send(res,401,{error:'Sign in to view your projects.'});
-            const rows=db.prepare('SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE p.creator_id=? ORDER BY p.updated DESC').all(currentUser.id);
-            return send(res,200,{projects:rows});
+        if (req.method === "GET" && url.pathname === "/api/my-projects") {
+            const currentUser = user(req);
+            if (!currentUser) return send(res, 401, { error: "Sign in to view your projects." });
+            const rows = db.prepare(
+                "SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE p.creator_id=? ORDER BY p.updated DESC",
+            ).all(currentUser.id);
+            return send(res, 200, { projects: rows });
         }
 
         // Handle unknown API endpoints
 
-        if (url.pathname.startsWith('/api/')) {
+        if (url.pathname.startsWith("/api/")) {
             return send(res, 404, {
-                error: 'Unknown endpoint.'
+                error: "Unknown endpoint.",
             });
         }
 
-
         // Protect listing creation at the server as well as in the page.
-        const protectedPages = ['/listing.html','/inbox.html','/project-form.html','/my-projects.html'];
-        if (req.method === 'GET' && protectedPages.includes(url.pathname) && !user(req)) {
+        const protectedPages = [
+            "/listing.html",
+            "/inbox.html",
+            "/project-form.html",
+            "/my-projects.html",
+        ];
+        if (req.method === "GET" && protectedPages.includes(url.pathname) && !user(req)) {
             const next = `${path.basename(url.pathname)}${url.search}`;
-            res.writeHead(302, { location: `/signin.html?next=${encodeURIComponent(next)}`, 'cache-control': 'no-store' });
+            res.writeHead(302, {
+                location: `/signin.html?next=${encodeURIComponent(next)}`,
+                "cache-control": "no-store",
+            });
             return res.end();
         }
 
         // Serve website files
 
-        const file = path.join(
-            __dirname,
-            url.pathname === '/'
-                ? 'index.html'
-                : decodeURIComponent(url.pathname.slice(1))
-        );
+        const publicRoot = path.join(__dirname, "public");
+        const requestedPath = url.pathname === "/"
+            ? "index.html"
+            : decodeURIComponent(url.pathname.slice(1));
+        const file = path.resolve(publicRoot, requestedPath);
 
-        if (!file.startsWith(__dirname)) {
+        if (
+            file !== publicRoot &&
+            !file.startsWith(publicRoot + path.sep)
+        ) {
             return send(res, 403, {
-                error: 'Forbidden'
+                error: "Forbidden",
             });
         }
 
         fs.readFile(file, (e, data) => {
-
             if (e) {
                 return send(res, 404, {
-                    error: 'Not found'
+                    error: "Not found",
                 });
             }
 
             const type = {
-                '.html': 'text/html; charset=utf-8',
-                '.css': 'text/css; charset=utf-8',
-                '.js': 'text/javascript; charset=utf-8',
-                '.svg': 'image/svg+xml',
-                '.png': 'image/png',
-                '.jpg': 'image/jpeg',
-                '.jpeg': 'image/jpeg',
-                '.webp': 'image/webp'
-            }[path.extname(file)] || 'application/octet-stream';
+                ".html": "text/html; charset=utf-8",
+                ".css": "text/css; charset=utf-8",
+                ".js": "text/javascript; charset=utf-8",
+                ".svg": "image/svg+xml",
+                ".png": "image/png",
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".webp": "image/webp",
+            }[path.extname(file)] || "application/octet-stream";
 
             res.writeHead(200, {
-                'content-type': type
+                "content-type": type,
             });
 
             res.end(data);
         });
-
-
     } catch (e) {
-
         send(res, 500, {
-            error: 'The request could not be completed.'
+            error: "The request could not be completed.",
         });
 
         console.error(e);
     }
-
 });
-
 
 server.listen(
     process.env.PORT || 4173,
-    () => console.log(
-        `Craft Commons running at http://localhost:${process.env.PORT || 4173}`
-    )
+    () =>
+        console.log(
+            `Craft Commons running at http://localhost:${process.env.PORT || 4173}`,
+        ),
 );

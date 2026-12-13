@@ -1,9 +1,9 @@
 {
-  "name": "craft-commons",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check explore.js && node --check listing.js && node --check account.js && node --check session-ui.js && node --check inbox.js && node --check projects.js && node --check project-detail.js && node --check project-form.js && node --check my-projects.js"
-  }
+    "name": "craft-commons",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "start": "node server.js",
+        "check": "node --check server.js && node --check public/js/account.js && node --check public/js/explore.js && node --check public/js/inbox.js && node --check public/js/listing.js && node --check public/js/my-projects.js && node --check public/js/project-detail.js && node --check public/js/project-form.js && node --check public/js/projects.js && node --check public/js/script.js && node --check public/js/session-ui.js"
+    }
 }

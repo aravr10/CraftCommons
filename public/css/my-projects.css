@@ -1,0 +1,48 @@
+.my-projects-page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 65px 6% 90px;
+}
+.my-projects-page h1 {
+    font: 500 clamp(42px,6vw,64px)/1 var(--serif);
+    margin: 0;
+    letter-spacing: -1.3px;
+}
+.my-projects-page h1 em {
+    color: var(--green);
+}
+.my-projects-page > p:not(.eyebrow) {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+.my-project-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 13px;
+}
+.my-project-actions a,
+.my-project-actions button {
+    border: 1px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    font: 600 10px var(--sans);
+    padding: 8px 11px;
+    cursor: pointer;
+}
+.my-project-actions button:hover,
+.my-project-actions a:hover {
+    background: var(--green);
+    color: var(--white);
+}
+#my-projects-empty[hidden] {
+    display: none;
+}
+@media (max-width:600px) {
+    .my-projects-page {
+        padding: 42px 5% 65px;
+    }
+    .my-projects-page .projects-grid {
+        grid-template-columns: 1fr;
+    }
+}

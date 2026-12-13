@@ -1,0 +1,165 @@
+.inbox-page {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 68px 6% 100px;
+}
+.inbox-heading {
+    margin-bottom: 38px;
+}
+.inbox-heading h1 {
+    font: 500 clamp(46px,6vw,66px)/1 var(--serif);
+    letter-spacing: -1.8px;
+    margin: 0;
+}
+.inbox-heading h1 em {
+    color: var(--green);
+}
+.inbox-heading > p:last-child {
+    color: var(--muted);
+    font-size: 13px;
+}
+.inbox-tabs {
+    display: flex;
+    gap: 25px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 23px;
+}
+.inbox-tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    padding: 12px 2px;
+    color: var(--muted);
+    font: 600 13px var(--sans);
+    cursor: pointer;
+}
+.inbox-tab.active {
+    border-color: var(--green);
+    color: var(--green);
+}
+.inbox-status {
+    font-size: 12px;
+    color: #a33d2d;
+}
+.request-list {
+    display: grid;
+    gap: 13px;
+}
+.request-card {
+    background: var(--white);
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+}
+.request-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+}
+.request-card h2 {
+    font: 500 22px/1.15 var(--serif);
+    margin: 0;
+}
+.request-kind {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--green);
+    margin: 0 0 5px;
+}
+.request-state {
+    padding: 5px 9px;
+    background: #e9efdb;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.request-state[data-status="Declined"],
+.request-state[data-status="Cancelled"] {
+    background: #eee9df;
+    color: #6d665b;
+}
+.request-state[data-status="Completed"] {
+    background: #e9e4d3;
+    color: #6e5927;
+}
+.request-copy {
+    font-size: 12px;
+    color: #55584d;
+    line-height: 1.65;
+    margin: 14px 0 8px;
+    white-space: pre-wrap;
+}
+.request-meta {
+    font-size: 10px;
+    color: var(--muted);
+    margin: 7px 0 0;
+}
+.request-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+.request-actions button {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    font: 600 11px var(--sans);
+    cursor: pointer;
+}
+.request-actions button.primary {
+    background: var(--green);
+    color: var(--white);
+}
+.request-actions button:hover {
+    background: var(--green-deep);
+    color: var(--white);
+}
+.request-actions button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+.inbox-empty {
+    padding: 45px 22px;
+    background: var(--white);
+    text-align: center;
+}
+.inbox-empty h2 {
+    font: 500 25px var(--serif);
+    margin: 0 0 8px;
+}
+.inbox-empty p {
+    color: var(--muted);
+    font-size: 12px;
+}
+.inbox-empty a {
+    color: var(--green);
+    font-weight: 700;
+    text-decoration: underline;
+}
+.request-list[hidden] {
+    display: none;
+}
+@media (max-width:600px) {
+    .inbox-page {
+        padding: 45px 5% 70px;
+    }
+    .inbox-tabs {
+        gap: 18px;
+    }
+    .inbox-tab {
+        font-size: 11px;
+    }
+    .request-card {
+        padding: 16px;
+    }
+    .request-card h2 {
+        font-size: 19px;
+    }
+    .request-card-head {
+        gap: 8px;
+    }
+}
