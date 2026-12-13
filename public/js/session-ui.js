@@ -2,40 +2,71 @@
     const headers = document.querySelectorAll(".site-header");
     if (!headers.length) return;
 
+    const links = [
+        ["index.html", "Home"],
+        ["explore.html", "Explore supplies"],
+        ["wanted.html", "Wanted board"],
+        ["projects.html", "Craft projects"],
+        ["my-listings.html", "My listings"],
+        ["my-projects.html", "My projects"],
+        ["inbox.html", "Inbox"],
+        ["signin.html", "Sign in", "sign-in"],
+        ["listing.html", "Share supplies", "button button-small"],
+        ["project-form.html", "Share a project", "button button-small"],
+    ];
+    const currentPage = location.pathname.split("/").pop() || "index.html";
+    const activePage = currentPage === "project.html" ? "projects.html" : currentPage;
+    const navigations = [];
+
+    for (const header of headers) {
+        const navigation = header.querySelector(".main-nav");
+        if (!navigation) continue;
+        let menuButton = header.querySelector(".menu-toggle");
+        if (!menuButton) {
+            menuButton = document.createElement("button");
+            menuButton.className = "menu-toggle";
+            menuButton.type = "button";
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Open navigation");
+            menuButton.append(document.createElement("span"), document.createElement("span"));
+            header.insertBefore(menuButton, navigation);
+        }
+
+        navigation.id = "main-nav";
+        navigation.setAttribute("aria-label", "Main navigation");
+        navigation.replaceChildren();
+
+        for (const [href, label, className = ""] of links) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = label;
+            if (className) link.className = className;
+            if (href === activePage) link.setAttribute("aria-current", "page");
+            navigation.append(link);
+        }
+
+        menuButton.setAttribute("aria-controls", navigation.id);
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation");
+        navigations.push(navigation);
+    }
+
     try {
         const response = await fetch("/api/me", { credentials: "same-origin" });
-        if (!response.ok) return;
-
+        if (!response.ok) throw new Error("Could not check the current session.");
         const { user } = await response.json();
         if (!user) return;
 
-        for (const header of headers) {
-            header.querySelectorAll(".sign-in").forEach((link) => link.remove());
-            const brand = header.querySelector(".brand");
-            if (!brand) continue;
-
-            const controls = document.createElement("div");
-            controls.className = "session-controls";
-
-            const avatar = document.createElement("span");
-            avatar.className = "session-avatar";
-            avatar.setAttribute("aria-label", `${user.displayName}'s profile`);
-            avatar.title = user.displayName;
-
-            if (user.profileImage) {
-                const image = document.createElement("img");
-                image.src = user.profileImage;
-                image.alt = "";
-                avatar.append(image);
-            } else {
-                avatar.textContent = (user.displayName || "M")
-                    .trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
-            }
-
+        for (const navigation of navigations) {
+            const signIn = navigation.querySelector(".sign-in");
+            if (!signIn) continue;
             const signOut = document.createElement("button");
             signOut.className = "sign-out-button";
             signOut.type = "button";
             signOut.textContent = "Sign out";
+            if (signIn.hasAttribute("aria-current")) {
+                signOut.setAttribute("aria-current", "page");
+            }
             signOut.addEventListener("click", async () => {
                 signOut.disabled = true;
                 try {
@@ -43,7 +74,6 @@
                         method: "POST",
                         credentials: "same-origin",
                     });
-                    // Older running instances may still expose the original route.
                     if (result.status === 404) {
                         result = await fetch("/api/signout", {
                             method: "POST",
@@ -58,20 +88,9 @@
                     signOut.textContent = error.message || "Try again";
                 }
             });
-
-            const inbox = document.createElement("a");
-            inbox.className = "inbox-link";
-            inbox.href = "inbox.html";
-            inbox.textContent = "Inbox";
-            controls.append(avatar, signOut);
-            header.insertBefore(controls, brand);
-
-            const navigation = header.querySelector(".main-nav");
-            if (navigation) {
-                navigation.insertBefore(inbox, navigation.querySelector(".button"));
-            }
+            signIn.replaceWith(signOut);
         }
-    } catch {
-        // Keep public navigation available if the session endpoint is offline.
+    } catch (error) {
+        console.error("Could not check the current session.", error);
     }
 })();

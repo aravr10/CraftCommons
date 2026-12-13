@@ -1,0 +1,249 @@
+.my-listings-page {
+    max-width: 1180px;
+    min-height: 55vh;
+    margin: 0 auto;
+    padding: 65px 6% 90px;
+}
+
+.my-listings-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 36px;
+}
+
+.my-listings-heading h1 {
+    margin: 0;
+    font: 500 clamp(42px, 6vw, 64px)/1 var(--serif);
+    letter-spacing: -1.3px;
+}
+
+.my-listings-heading h1 em {
+    color: var(--green);
+}
+
+.my-listings-heading > div:first-child > p:last-child {
+    max-width: 560px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.my-listings-create {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+    padding-bottom: 4px;
+}
+
+.my-listings-create .text-link {
+    font-size: 12px;
+}
+
+.my-listings-tabs {
+    display: flex;
+    gap: 26px;
+    border-bottom: 1px solid var(--line);
+}
+
+.my-listings-tab {
+    min-height: 48px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: 600 13px var(--sans);
+    cursor: pointer;
+}
+
+.my-listings-tab:hover,
+.my-listings-tab.active {
+    color: var(--green);
+}
+
+.my-listings-tab.active {
+    border-bottom-color: var(--green);
+}
+
+.my-listings-panel {
+    padding-top: 20px;
+}
+
+.my-listings-panel[hidden],
+.my-listings-empty[hidden],
+.my-listings-more[hidden] {
+    display: none;
+}
+
+.my-listings-status {
+    min-height: 1.4em;
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.my-listings-list {
+    display: grid;
+    gap: 12px;
+}
+
+.my-listing-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: center;
+    padding: 21px 23px;
+    border: 1px solid var(--line);
+    background: var(--white);
+}
+
+.my-listing-card h2 {
+    margin: 4px 0 8px;
+    font: 500 22px/1.2 var(--serif);
+}
+
+.my-listing-kind {
+    margin: 0;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.my-listing-description {
+    max-width: 720px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.my-listing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 16px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.my-listing-meta span {
+    white-space: nowrap;
+}
+
+.my-listing-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.my-listing-actions a,
+.my-listing-actions button {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 1px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    font: 600 11px var(--sans);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.my-listing-actions a:hover,
+.my-listing-actions button:hover {
+    background: var(--green);
+    color: var(--white);
+}
+
+.my-listing-actions button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.my-listing-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border-radius: 2px;
+    background: #e9efdb;
+    color: var(--green-deep);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.my-listing-status[data-status="Closed"],
+.my-listing-status[data-status="Claimed"],
+.my-listing-status[data-status="Declined"],
+.my-listing-status[data-status="Cancelled"] {
+    background: #eeeae2;
+    color: #675f52;
+}
+
+.my-listings-empty {
+    padding: 45px 24px;
+    border: 1px dashed var(--line);
+    text-align: center;
+}
+
+.my-listings-empty h2 {
+    margin: 0 0 8px;
+    font: 500 26px var(--serif);
+}
+
+.my-listings-empty p {
+    max-width: 460px;
+    margin: 0 auto 20px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.my-listings-more {
+    margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+    .my-listings-page {
+        padding: 45px 5% 65px;
+    }
+
+    .my-listings-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .my-listings-create {
+        flex-wrap: wrap;
+    }
+
+    .my-listing-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 18px;
+    }
+
+    .my-listing-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .my-listings-tabs {
+        gap: 18px;
+    }
+
+    .my-listings-tab {
+        font-size: 12px;
+    }
+
+    .my-listing-meta {
+        flex-direction: column;
+        gap: 6px;
+    }
+}
