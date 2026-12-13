@@ -396,10 +396,11 @@ button:focus-visible {
 
 .step-share {
     background: #e9efdb;
+    padding-top: 39px;
 }
 
 .step-discover {
-    padding: 27px 0;
+    padding: 0 0 27px;
     background: #eee8db;
 }
 
@@ -414,11 +415,6 @@ button:focus-visible {
 }
 
 .discover-image {
-    position: absolute;
-    top: 17px;
-    right: 25px;
-    width: 64px;
-    height: 48px;
     background-image: url('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80');
     filter: saturate(.75);
 }
@@ -916,21 +912,12 @@ button:focus-visible {
         padding-right: 18px;
     }
 
-    .step-discover {
-        padding-left: 0;
-        padding-right: 0;
-    }
-
     .step-discover .step-number,
     .step-discover h3,
     .step-discover p,
     .step-discover .under-link {
         margin-left: 18px;
         margin-right: 18px;
-    }
-
-    .discover-image {
-        right: 18px;
     }
 
     .listing-image {
@@ -1098,13 +1085,13 @@ button:focus-visible {
         padding: 26px;
     }
 
-    .step-discover {
-        padding: 26px 0;
-    }
-
     .step-share,
     .step-create {
         min-height: 230px;
+    }
+
+    .step-discover {
+        padding-bottom: 26px;
     }
 
     .step-discover .step-number,
@@ -1115,16 +1102,8 @@ button:focus-visible {
         margin-right: 26px;
     }
 
-    .discover-image {
-        right: 26px;
-    }
-
     .step-image {
         height: 175px;
-    }
-
-    .step-discover .discover-image {
-        height: 48px;
     }
 
     /* Mobile Categories */
