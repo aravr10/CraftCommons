@@ -1,1 +1,104 @@
-.account-page{max-width:460px;margin:0 auto;padding:70px 24px 90px}.account-page h1{font:500 clamp(44px,8vw,62px)/1 var(--serif);letter-spacing:-1.8px;margin:0}.account-page h1 em{color:var(--green)}.account-intro{font-size:13px;color:var(--muted);margin:16px 0 26px}.account-tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:20px}.tab{border:0;border-bottom:2px solid transparent;background:none;padding:12px 16px;color:var(--muted);font:600 13px var(--sans);cursor:pointer}.tab.active{color:var(--green);border-color:var(--green)}.account-form{display:flex;flex-direction:column;gap:14px}.account-form[hidden]{display:none}.account-form>label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}.account-form>label small,.account-form>p{font-size:11px;color:var(--muted);font-weight:400}.account-form input{padding:12px;border:1px solid var(--line);background:var(--white);font:14px var(--sans)}.account-form .button{border:0;cursor:pointer}.form-message{font-size:12px;color:#a33d2d;margin:0;min-height:0}.text-button{align-self:flex-end;border:0;background:none;text-decoration:underline;color:var(--green);font:600 11px var(--sans);cursor:pointer}.account-privacy{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;font-size:10px;color:var(--muted)}
+.account-page {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 70px 24px 90px;
+}
+
+.account-page h1 {
+    font: 500 clamp(44px, 8vw, 62px)/1 var(--serif);
+    letter-spacing: -1.8px;
+    margin: 0;
+}
+
+.account-page h1 em {
+    color: var(--green);
+}
+
+.account-intro {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 16px 0 26px;
+}
+
+.account-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+}
+
+.tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    padding: 12px 16px;
+    color: var(--muted);
+    font: 600 13px var(--sans);
+    cursor: pointer;
+}
+
+.tab.active {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.account-form[hidden] {
+    display: none;
+}
+
+.account-form > label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.account-form > label small,
+.account-form > p {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.account-form input {
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    font: 14px var(--sans);
+}
+
+.account-form .button {
+    border: 0;
+    cursor: pointer;
+}
+
+.form-message {
+    font-size: 12px;
+    color: #a33d2d;
+    margin: 0;
+    min-height: 0;
+}
+
+.text-button {
+    align-self: flex-end;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    color: var(--green);
+    font: 600 11px var(--sans);
+    cursor: pointer;
+}
+
+.account-privacy {
+    margin-top: 28px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    font-size: 10px;
+    color: var(--muted);
+}
