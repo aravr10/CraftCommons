@@ -47,6 +47,7 @@
             <a class="active" href="explore.html">Explore supplies</a>
             <a href="index.html#how-it-works">How it works</a>
             <a href="index.html#community">Community</a>
+      <a href="projects.html">Projects</a>
             <a class="sign-in" href="signin.html">Sign in</a>
 
             <a class="button button-small" href="listing.html">
@@ -193,6 +194,13 @@
 
                 <div id="listing-grid" class="browse-grid"></div>
 
+                <nav id="pagination" class="pagination" aria-label="Supply result pages" hidden>
+                    <button id="previous-page" type="button" aria-label="Previous page">Previous</button>
+                    <span id="page-status" aria-live="polite"></span>
+                    <button id="next-page" type="button" aria-label="Next page">Next</button>
+                    <button id="load-more" class="button button-outline load-more" type="button" hidden>Load more supplies</button>
+                </nav>
+
                 <div id="empty-state" class="empty-state" hidden>
 
                     <span class="craft-symbol" aria-hidden="true"></span>
@@ -302,9 +310,10 @@
     </dialog>
 
     <script src="script.js"></script>
-    <script src="explore.js"></script>
+    <script src="explore.js?v=initial-render"></script>
     <script src="session-ui.js"></script>
 
 </body>
 
 </html>
+

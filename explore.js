@@ -11,7 +11,7 @@ const craftCategories = [
 
 const supplies = [
     {
-        id: 1,
+        id: 'demo-1',
         title: 'A basket of merino wool',
         category: 'Yarn & textiles',
         material: 'Merino wool',
@@ -26,7 +26,7 @@ const supplies = [
         image: 'photo-1610701596007-11502861dcfa'
     },
     {
-        id: 2,
+        id: 'demo-2',
         title: 'Quilting cotton offcuts',
         category: 'Sewing & quilting',
         material: 'Cotton fabric',
@@ -38,10 +38,10 @@ const supplies = [
         location: 'Parkdale',
         owner: 'Jo W.',
         date: 8,
-        image: 'photo-1590736969955-71cc94901144'
+        image: 'photo-1776969824708-9d72e5b0e063'
     },
     {
-        id: 3,
+        id: 'demo-3',
         title: 'Pottery tools & stoneware clay',
         category: 'Pottery & ceramics',
         material: 'Stoneware clay',
@@ -56,7 +56,7 @@ const supplies = [
         image: 'photo-1565193566173-7a0ee3dbe261'
     },
     {
-        id: 4,
+        id: 'demo-4',
         title: 'Beads for a bright afternoon',
         category: 'Jewelry making',
         material: 'Glass beads',
@@ -71,7 +71,7 @@ const supplies = [
         image: 'photo-1535632066927-ab7c9ab60908'
     },
     {
-        id: 5,
+        id: 'demo-5',
         title: 'Watercolour pans & brushes',
         category: 'Painting & drawing',
         material: 'Watercolour paint',
@@ -86,7 +86,7 @@ const supplies = [
         image: 'photo-1513364776144-60967b0f800f'
     },
     {
-        id: 6,
+        id: 'demo-6',
         title: 'Natural reed for basketry',
         category: 'Basket weaving',
         material: 'Natural reed',
@@ -101,7 +101,7 @@ const supplies = [
         image: 'photo-1578749556568-bc2c40e68b61'
     },
     {
-        id: 7,
+        id: 'demo-7',
         title: 'Carving wood offcuts',
         category: 'Woodworking',
         material: 'Basswood',
@@ -116,7 +116,7 @@ const supplies = [
         image: 'photo-1530124566582-a618bc2615dc'
     },
     {
-        id: 8,
+        id: 'demo-8',
         title: 'Linen remnants for little makes',
         category: 'Sewing & quilting',
         material: 'Linen',
@@ -131,7 +131,7 @@ const supplies = [
         image: 'photo-1452860606245-08befc0ff44b'
     },
     {
-        id: 9,
+        id: 'demo-9',
         title: 'Acrylic yarn, assorted',
         category: 'Yarn & textiles',
         material: 'Acrylic yarn',
@@ -143,22 +143,113 @@ const supplies = [
         location: 'High Park',
         owner: 'Bea C.',
         date: 1,
-        image: 'photo-1612181818120-8fdca8728e90'
+        image: 'photo-1544042591-a6c92af2b7d0'
+    }
+    ,{
+        id: 'demo-10',
+        title: 'Hand-dyed wool in ocean tones',
+        category: 'Yarn & textiles',
+        material: 'Wool yarn',
+        description: 'Three soft skeins in deep blue and sea green, left from a shawl project.',
+        quantity: '3 skeins · approx. 240 g',
+        condition: 'New',
+        price: 0,
+        exchange: false,
+        location: 'Riverdale',
+        owner: 'Morgan T.',
+        date: 15,
+        image: 'photo-1724382057918-425415c6ee0f',
+        demo: true
+    },
+    {
+        id: 'demo-11',
+        title: 'Bright cotton patchwork bundle',
+        category: 'Sewing & quilting',
+        material: 'Cotton fabric',
+        description: 'Pre-washed cotton pieces in red, cream and purple prints, ready for patchwork.',
+        quantity: 'About 2 m total',
+        condition: 'Leftover materials',
+        price: 6,
+        exchange: true,
+        location: 'Bloordale',
+        owner: 'Alex P.',
+        date: 14,
+        image: 'photo-1776969824708-9d72e5b0e063',
+        demo: true
+    },
+    {
+        id: 'demo-12',
+        title: 'Embroidery floss colour collection',
+        category: 'Yarn & textiles',
+        material: 'Cotton embroidery floss',
+        description: 'A tidy mix of bright thread colours for mending, embroidery or friendship bracelets.',
+        quantity: '18 skeins',
+        condition: 'Opened but unused',
+        price: 3,
+        exchange: false,
+        location: 'Davisville',
+        owner: 'Riley S.',
+        date: 13,
+        image: 'photo-1544042591-a6c92af2b7d0',
+        demo: true
+    },
+    {
+        id: 'demo-13',
+        title: 'Assorted glass beads and findings',
+        category: 'Jewelry making',
+        material: 'Glass and metal',
+        description: 'Small beads in warm colours, with a few jump rings and clasps in the box.',
+        quantity: '1 compartment box',
+        condition: 'Gently used',
+        price: 0,
+        exchange: true,
+        location: 'Little Italy',
+        owner: 'Jamie L.',
+        date: 12,
+        image: 'photo-1535632066927-ab7c9ab60908',
+        demo: true
+    },
+    {
+        id: 'demo-14',
+        title: 'Acrylic paint starter set',
+        category: 'Painting & drawing',
+        material: 'Acrylic paint',
+        description: 'A set of basic colours with plenty left in each tube, plus a couple of useful brushes.',
+        quantity: '8 tubes · 2 brushes',
+        condition: 'Gently used',
+        price: 9,
+        exchange: false,
+        location: 'The Beaches',
+        owner: 'Casey N.',
+        date: 11,
+        image: 'photo-1513364776144-60967b0f800f',
+        demo: true
+    },
+    {
+        id: 'demo-15',
+        title: 'Basswood carving blanks',
+        category: 'Woodworking',
+        material: 'Basswood',
+        description: 'Smooth, easy-to-carve blocks from a beginner carving kit. A few different sizes.',
+        quantity: '6 blocks',
+        condition: 'New',
+        price: 5,
+        exchange: false,
+        location: 'West End',
+        owner: 'Taylor D.',
+        date: 10,
+        image: 'photo-1530124566582-a618bc2615dc',
+        demo: true
     }
 ];
 
-const imageUrl = s =>
-    s.image.startsWith('data:')
-        ? s.image
-        : `https://images.unsplash.com/${s.image}?auto=format&fit=crop&w=900&q=80`;
+// These starter cards are examples, not live listings with an owner account.
+supplies.forEach(item => { item.demo = true; });
 
-try {
-    supplies.unshift(
-        ...JSON.parse(localStorage.getItem('craftCommonsListings') || '[]')
-    );
-} catch {
-    /* Ignore unavailable demo storage. */
-}
+const imageUrl = s => {
+    const image = typeof s.image === 'string' && s.image ? s.image : 'photo-1452860606245-08befc0ff44b';
+    return image.startsWith('data:') ? image : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=900&q=80`;
+};
 
 const $ = id => document.getElementById(id),
     category = $('category'),
@@ -184,18 +275,22 @@ const fields = [
     'sort'
 ];
 
+let currentPage = 1;
+const pageSize = 9;
+
 function draw() {
+    window.supplyImageObserver?.disconnect();
     const q = $('search').value.trim().toLowerCase();
 
     let rows = supplies.filter(x =>
-        (!q || [x.title, x.material, x.category, x.description].some(v => v.toLowerCase().includes(q))) &&
+        (!q || [x.title, x.material, x.category, x.description].some(v => String(v || '').toLowerCase().includes(q))) &&
         (!$('category').value || x.category === $('category').value) &&
         (!$('material').value || x.material === $('material').value) &&
         (!$('condition').value || x.condition === $('condition').value) &&
         (!$('price').value || x.price <= Number($('price').value)) &&
         (!$('free').checked || x.price === 0) &&
         (!$('exchange').checked || x.exchange) &&
-        (!$('location').value || x.location.toLowerCase().includes($('location').value.trim().toLowerCase()))
+        (!$('location').value || String(x.location || '').toLowerCase().includes($('location').value.trim().toLowerCase()))
     );
 
     const sort = $('sort').value;
@@ -220,11 +315,20 @@ function draw() {
         <strong>${rows.length} ${rows.length === 1 ? 'supply' : 'supplies'}</strong> to explore
     `;
 
-    const grid = $('listing-grid');
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    currentPage = Math.min(currentPage, pageCount);
+    const firstIndex = (currentPage - 1) * pageSize;
+    const visibleRows = rows.slice(firstIndex, firstIndex + pageSize);
+    const pagination = $('pagination');
+    pagination.hidden = rows.length <= pageSize && !serverHasMore;
+    $('page-status').textContent = rows.length ? `Page ${currentPage} of ${pageCount}` : '';
+    $('previous-page').disabled = currentPage <= 1;
+    $('next-page').disabled = currentPage >= pageCount && !serverHasMore;
 
+    const grid = $('listing-grid');
     grid.innerHTML = '';
 
-    rows.forEach(x => {
+    visibleRows.forEach(x => {
         const card = document.createElement('article');
 
         card.className = 'supply-card';
@@ -238,7 +342,7 @@ function draw() {
         );
 
         card.innerHTML = `
-            <div class="supply-photo" style="background-image:url('${imageUrl(x)}')">
+            <div class="supply-photo" data-image="${imageUrl(x)}">
                 <span class="supply-badge ${x.exchange ? 'exchange' : ''}">
                     ${x.price === 0 ? 'Free donation' : x.exchange ? 'Exchange welcome' : 'Affordable'}
                 </span>
@@ -282,6 +386,8 @@ function draw() {
         });
 
         grid.appendChild(card);
+        if (window.supplyImageObserver) window.supplyImageObserver.observe(card);
+        else card.querySelector('.supply-photo').style.backgroundImage = `url("${imageUrl(x)}")`;
     });
 
     $('empty-state').hidden = rows.length > 0;
@@ -341,6 +447,9 @@ function openDetail(x) {
 
                 </div>
 
+                ${x.demo ? `
+                    <p class="demo-request-note">This is a sample listing. Requests are available on community listings.</p>
+                ` : `
                 <form class="request-form" data-listing="${x.id}">
 
                     <label class="field">
@@ -361,6 +470,7 @@ function openDetail(x) {
                     </button>
 
                 </form>
+                `}
 
             </div>
 
@@ -371,8 +481,13 @@ function openDetail(x) {
 
     const requestForm = dialog.querySelector('.request-form');
 
-    requestForm.addEventListener('submit', async event => {
+    if (requestForm) requestForm.addEventListener('submit', async event => {
         event.preventDefault();
+
+        const submitButton = requestForm.querySelector('button[type="submit"]');
+        const out = requestForm.querySelector('.request-message');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending request…';
 
         const me = await fetch('/api/me', {
             credentials: 'same-origin'
@@ -384,8 +499,6 @@ function openDetail(x) {
             location.href = 'signin.html?next=' + encodeURIComponent('explore.html');
             return;
         }
-
-        const out = requestForm.querySelector('.request-message');
 
         try {
             const response = await fetch('/api/requests', {
@@ -409,18 +522,24 @@ function openDetail(x) {
             }
 
             out.textContent = 'Request sent. The listing owner can now respond.';
-
-            requestForm.querySelector('button').disabled = true;
+            submitButton.textContent = 'Request sent';
+            requestForm.querySelector('textarea').disabled = true;
 
         } catch (error) {
             out.textContent = error.message || 'Start the Craft Commons server to request supplies.';
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Request supply <span>↗</span>';
         }
     });
 }
 
-form.addEventListener('input', draw);
+const resetToFirstPage = () => {
+    currentPage = 1;
+    draw();
+};
 
-form.addEventListener('change', draw);
+form.addEventListener('input', resetToFirstPage);
+form.addEventListener('change', resetToFirstPage);
 
 form.addEventListener('submit', e => {
     e.preventDefault();
@@ -435,7 +554,7 @@ $('empty-clear').addEventListener('click', () => {
     draw();
 });
 
-$('.dialog-close').addEventListener('click', () => dialog.close());
+document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 
 dialog.addEventListener('click', e => {
     if (e.target === dialog) {
@@ -443,24 +562,61 @@ dialog.addEventListener('click', e => {
     }
 });
 
-fetch('/api/listings', {
-    credentials: 'same-origin'
-})
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(data => {
+window.supplyImageObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const photo = entry.target.querySelector('.supply-photo');
+        photo.style.backgroundImage = `url("${photo.dataset.image}")`;
+        window.supplyImageObserver.unobserve(entry.target);
+    }), { rootMargin: '240px' })
+    : null;
+
+let serverOffset = 0;
+let serverHasMore = false;
+let loadingListings = false;
+const loadMoreButton = $('load-more');
+async function loadListings() {
+    if (loadingListings || !serverHasMore && serverOffset > 0) return;
+    loadingListings = true;
+    if (loadMoreButton) { loadMoreButton.hidden = true; loadMoreButton.textContent = 'Loading supplies…'; }
+    try {
+        const response = await fetch(`/api/listings?limit=60&offset=${serverOffset}`, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Listings unavailable');
+        const data = await response.json();
         for (const item of data.listings || []) {
             if (!supplies.some(x => String(x.id) === String(item.id))) {
-                supplies.unshift({
-                    ...item,
-                    exchange: item.mode === 'exchange',
-                    image: 'photo-1452860606245-08befc0ff44b',
-                    date: Date.now()
-                });
+                supplies.push({ ...item, exchange: item.mode === 'exchange', image: item.image || 'photo-1452860606245-08befc0ff44b', date: Date.parse(item.created) || Date.now() });
             }
         }
-
+        serverOffset += (data.listings || []).length;
+        serverHasMore = Boolean(data.hasMore);
         draw();
-    })
-    .catch(() => {});
+    } catch {
+        // Keep sample supplies visible when the server is unavailable.
+    } finally {
+        loadingListings = false;
+        if (loadMoreButton) { loadMoreButton.hidden = !serverHasMore; loadMoreButton.textContent = 'Load more supplies'; }
+    }
+}
+loadMoreButton?.addEventListener('click', loadListings);
 
+$('previous-page').addEventListener('click', () => {
+    if (currentPage <= 1) return;
+    currentPage -= 1;
+    draw();
+    $('listing-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+$('next-page').addEventListener('click', async () => {
+    const pageCount = Math.ceil(supplies.length / pageSize);
+    if (currentPage >= pageCount && serverHasMore) await loadListings();
+    if (currentPage < Math.ceil(supplies.length / pageSize)) currentPage += 1;
+    draw();
+    $('listing-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('clear-filters').click();
+const initialQuery = new URLSearchParams(location.search).get('q');
+if (initialQuery) $('search').value = initialQuery;
 draw();
+loadListings();
+

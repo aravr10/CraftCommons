@@ -5,6 +5,17 @@ const previews = document.querySelector('#preview-grid');
 
 const imageFiles = [];
 
+async function resizeListingImage(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1100 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL('image/jpeg', 0.76);
+}
+
 
 (async () => {
     try {
@@ -282,14 +293,7 @@ form.addEventListener('submit', async event => {
 
     if (imageFiles.length) {
         try {
-            image = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-
-                reader.readAsDataURL(imageFiles[0]);
-            });
+            image = await resizeListingImage(imageFiles[0]);
 
         } catch {
             image = 'photo-1452860606245-08befc0ff44b';

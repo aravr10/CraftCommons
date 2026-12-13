@@ -528,11 +528,11 @@ button:focus-visible {
 /* Category Images */
 
 .cat-yarn .category-image {
-    background-image: url('https://images.unsplash.com/photo-1612181818120-8fdca8728e90?auto=format&fit=crop&w=700&q=80');
+    background-image: url('https://images.unsplash.com/photo-1544042591-a6c92af2b7d0?auto=format&fit=crop&w=700&q=80');
 }
 
 .cat-sewing .category-image {
-    background-image: url('https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=700&q=80');
+    background-image: url('https://images.unsplash.com/photo-1776969824708-9d72e5b0e063?auto=format&fit=crop&w=700&q=80');
 }
 
 .cat-jewelry .category-image {
@@ -622,7 +622,7 @@ button:focus-visible {
 }
 
 .listing-two {
-    background-image: url('https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=80');
+    background-image: url('https://images.unsplash.com/photo-1776969824708-9d72e5b0e063?auto=format&fit=crop&w=900&q=80');
 }
 
 .listing-three {
@@ -1253,3 +1253,6 @@ button:focus-visible {
     background-image: url('assets/craft-commons-mark-green.png');
     background-size: contain;
 }
+.session-controls{display:flex;align-items:center;gap:9px;margin-right:14px;flex:0 0 auto}.session-controls .session-avatar{margin:0;width:34px;height:34px;flex-basis:34px}.sign-out-button{border:1px solid var(--green);background:transparent;color:var(--green);min-height:36px;padding:0 11px;font:600 11px var(--sans);cursor:pointer}.sign-out-button:hover{background:var(--green);color:var(--white)}.sign-out-button:disabled{opacity:.55;cursor:wait}.site-header:has(.session-controls){justify-content:flex-start}.site-header:has(.session-controls) .main-nav{margin-left:auto}
+@media(max-width:680px){.session-controls{gap:6px;margin-right:8px}.session-controls .session-avatar{width:30px;height:30px;flex-basis:30px}.sign-out-button{min-height:32px;padding:0 8px;font-size:10px}.site-header:has(.session-controls){padding-left:4%;padding-right:4%}}
+.inbox-link{font-size:11px;font-weight:700;color:var(--green);padding:7px 9px;border:1px solid var(--line)}.inbox-link:hover{border-color:var(--green);background:#e9efdb}

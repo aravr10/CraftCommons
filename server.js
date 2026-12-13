@@ -45,6 +45,7 @@ db.exec(`
         mode TEXT NOT NULL DEFAULT 'donation',
         exchange_for TEXT,
         location TEXT NOT NULL,
+        image TEXT NOT NULL DEFAULT '',
         created TEXT DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -57,7 +58,82 @@ db.exec(`
         created TEXT DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(listing_id, requester_id)
     );
+
+    CREATE TABLE IF NOT EXISTS projects (
+        id INTEGER PRIMARY KEY,
+        creator_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        creator_name TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        category TEXT NOT NULL,
+        difficulty TEXT NOT NULL,
+        minutes INTEGER NOT NULL,
+        cover_image TEXT NOT NULL,
+        gallery TEXT NOT NULL DEFAULT '[]',
+        materials TEXT NOT NULL DEFAULT '[]',
+        tools TEXT NOT NULL DEFAULT '[]',
+        substitutions TEXT NOT NULL DEFAULT '[]',
+        steps TEXT NOT NULL DEFAULT '[]',
+        demo INTEGER NOT NULL DEFAULT 0,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS project_likes (
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(project_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS project_saves (
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(project_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS project_comments (
+        id INTEGER PRIMARY KEY,
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        message TEXT NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS project_reports (
+        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        reason TEXT NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(project_id, user_id)
+    );
 `);
+
+const listingColumns = db.prepare('PRAGMA table_info(listings)').all();
+if (!listingColumns.some(column => column.name === 'image')) {
+    db.exec("ALTER TABLE listings ADD COLUMN image TEXT NOT NULL DEFAULT ''");
+}
+
+const demos = [
+    { title: 'A little basket from leftover yarn', description: 'Turn a few spare skeins into a soft catch-all basket for your desk or bedside.', category: 'Crochet', difficulty: 'Beginner', minutes: 90, cover: 'photo-1578749556568-bc2c40e68b61', materials: [{ name: 'Cotton yarn', quantity: '2 medium skeins' }], tools: ['5 mm crochet hook'], steps: ['Make a small magic ring and work six single crochets into it.', 'Increase evenly until the base is the size you like.', 'Work one stitch into each stitch to build the sides.', 'Fasten off and weave in the ends.'] },
+    { title: 'Patchwork pocket pouch', description: 'Give small fabric scraps a second life in a useful lined pouch.', category: 'Sewing', difficulty: 'Beginner', minutes: 75, cover: 'photo-1776969824708-9d72e5b0e063', materials: [{ name: 'Cotton fabric', quantity: 'Two pieces, 25 × 18 cm' }, { name: 'Thread', quantity: 'About 1 m' }], tools: ['Sewing machine or needle', 'Scissors', 'Iron'], steps: ['Cut two outer and two lining pieces to the same size.', 'Place one outer and one lining piece right sides together and sew the top edge.', 'Repeat for the other side, then join the pieces around the sides and bottom.', 'Turn the pouch right side out, press the top edge, and stitch it closed.'] },
+    { title: 'Painted garden pebble markers', description: 'Use leftover paint to make bright markers for pots, seedlings, or a windowsill garden.', category: 'Painting', difficulty: 'Beginner', minutes: 40, cover: 'photo-1513364776144-60967b0f800f', materials: [{ name: 'Smooth pebbles', quantity: '3–5 clean stones' }, { name: 'Acrylic paint', quantity: 'A few colours' }], tools: ['Small paintbrushes', 'Water cup'], steps: ['Wash the stones and let them dry completely.', 'Paint a base colour on each stone and let it dry.', 'Add simple plant names, patterns, or little illustrations.', 'Let the paint dry before placing the markers in pots.'] },
+    { title: 'Embroidered botanical bookmark', description: 'Stitch a small leafy motif onto a fabric bookmark using thread and scraps you may already have.', category: 'Embroidery', difficulty: 'Beginner', minutes: 60, cover: 'photo-1452860606245-08befc0ff44b', materials: [{ name: 'Cotton fabric', quantity: 'Two pieces, about 6 × 18 cm' }, { name: 'Embroidery floss', quantity: 'A few colours' }], tools: ['Embroidery needle', 'Scissors', 'Iron'], steps: ['Cut two matching fabric strips and press the edges inward.', 'Sketch a simple stem and leaf pattern lightly on the front.', 'Use a backstitch for the stem and detached chain stitches for leaves.', 'Place the backing piece behind the front and stitch around the edge.', 'Trim loose threads and press the bookmark flat.'] },
+    { title: 'Beaded keepsake key ring', description: 'Turn a handful of leftover beads into a colourful everyday key ring or bag charm.', category: 'Jewelry making', difficulty: 'Beginner', minutes: 30, cover: 'photo-1535632066927-ab7c9ab60908', materials: [{ name: 'Assorted beads', quantity: 'About 20–30 beads' }, { name: 'Cord or beading wire', quantity: '25 cm' }], tools: ['Key ring finding', 'Small scissors', 'Flat-nose pliers'], steps: ['Choose a colour order and lay the beads out before stringing.', 'Fold the cord in half and thread both ends through the key ring.', 'Add beads to both strands, checking that the pattern stays balanced.', 'Tie a secure double knot and trim the ends, leaving a short tail.', 'If using wire, crimp the end securely with pliers instead of tying a knot.'] },
+    { title: 'Coiled scrap-fabric trivet', description: 'Wrap and stitch narrow fabric strips into a useful, colourful trivet for warm dishes.', category: 'Sewing', difficulty: 'Intermediate', minutes: 120, cover: 'photo-1452860606245-08befc0ff44b', materials: [{ name: 'Cotton fabric scraps', quantity: 'Several long strips, 2–3 cm wide' }, { name: 'Cotton thread', quantity: 'As needed' }], tools: ['Sewing machine with zigzag stitch', 'Clothespins', 'Scissors'], steps: ['Join fabric strips end to end and press them into a long band.', 'Fold the band lengthwise with the right side showing and stitch the raw edges together.', 'Coil the covered strip tightly into a small centre circle and secure it with a few stitches.', 'Continue wrapping the strip around the coil, keeping the edges aligned.', 'Zigzag stitch between each coil until the trivet reaches the size you want.', 'Tuck the final end under the coil and stitch it securely in place.'] }
+];
+const insertDemo = db.prepare(`INSERT INTO projects(creator_name,title,description,category,difficulty,minutes,cover_image,materials,tools,steps,demo) VALUES(?,?,?,?,?,?,?,?,?,?,1)`);
+const hasDemo = db.prepare('SELECT 1 FROM projects WHERE demo=1 AND title=?');
+const updateDemoCover = db.prepare('UPDATE projects SET cover_image=? WHERE demo=1 AND title=?');
+for (const p of demos) {
+    const cover = `https://images.unsplash.com/${p.cover}?auto=format&fit=crop&w=1200&q=85`;
+    if (hasDemo.get(p.title)) {
+        updateDemoCover.run(cover, p.title);
+        continue;
+    }
+    insertDemo.run('Craft Commons · sample',p.title,p.description,p.category,p.difficulty,p.minutes,cover,JSON.stringify(p.materials),JSON.stringify(p.tools),JSON.stringify(p.steps.map(text=>({text,image:''}))));
+}
 
 
 const hash = x =>
@@ -86,7 +162,7 @@ async function body(req) {
         s += c;
     }
 
-    if (s.length > 1e6) {
+    if (s.length > 12e6) {
         throw Error('Request too large');
     }
 
@@ -241,7 +317,7 @@ const server = http.createServer(async (req, res) => {
 
         // Sign out
 
-        if (req.method === 'POST' && url.pathname === '/api/signout') {
+        if (req.method === 'POST' && ['/api/signout', '/api/logout'].includes(url.pathname)) {
 
             const u = user(req),
                 token = (req.headers.cookie || '')
@@ -305,6 +381,15 @@ const server = http.createServer(async (req, res) => {
             }
 
             const b = await body(req);
+            const image = String(b.image || '');
+            const inlineImage = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image);
+            const imageReference = /^photo-[A-Za-z0-9-]+$/.test(image);
+
+            if (image && ((!inlineImage && !imageReference) || image.length > 2_000_000)) {
+                return send(res, 400, {
+                    error: 'Choose an image under 1.5 MB or remove it and use the default photo.'
+                });
+            }
 
             if (
                 !b.title ||
@@ -331,9 +416,10 @@ const server = http.createServer(async (req, res) => {
                     availability,
                     mode,
                     exchange_for,
-                    location
+                    location,
+                    image
                 )
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
             `).run(
                 u.id,
                 b.title,
@@ -346,7 +432,8 @@ const server = http.createServer(async (req, res) => {
                 'available',
                 b.availability || 'donation',
                 b.exchangeFor || '',
-                b.location
+                b.location,
+                image
             );
 
             return send(res, 201, {
@@ -359,19 +446,18 @@ const server = http.createServer(async (req, res) => {
 
         if (req.method === 'GET' && url.pathname === '/api/listings') {
 
+            const limit = Math.min(60, Math.max(1, Number(url.searchParams.get('limit')) || 60));
+            const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
             const rows = db.prepare(`
-                SELECT
-                    l.*,
-                    u.name owner
+                SELECT l.*, u.name owner
                 FROM listings l
-                JOIN users u ON u.id = l.owner_id
                 WHERE l.availability != 'Claimed'
                 ORDER BY l.created DESC
-            `).all();
-
-            return send(res, 200, {
-                listings: rows
-            });
+                LIMIT ? OFFSET ?
+            `).all(limit + 1, offset);
+            const hasMore = rows.length > limit;
+            if (hasMore) rows.pop();
+            return send(res, 200, { listings: rows, hasMore });
         }
 
 
@@ -462,10 +548,13 @@ const server = http.createServer(async (req, res) => {
                         l.title,
                         l.owner_id,
                         l.availability,
-                        u.name requester
+                        requester_user.name requester,
+                        owner_user.name owner,
+                        l.location
                     FROM requests r
                     JOIN listings l ON l.id = r.listing_id
-                    JOIN users u ON u.id = r.requester_id
+                    JOIN users requester_user ON requester_user.id = r.requester_id
+                    JOIN users owner_user ON owner_user.id = l.owner_id
                     WHERE l.owner_id = ? OR r.requester_id = ?
                     ORDER BY r.created DESC
                 `).all(u.id, u.id);
@@ -653,6 +742,90 @@ const server = http.createServer(async (req, res) => {
         }
 
 
+        // Projects discovery, details, and community actions
+        const projectPath = url.pathname.replace(/\/+$/, '').match(/^\/api\/projects(?:\/(\d+))?(?:\/(like|save|comments|report))?$/);
+        if (projectPath) {
+            const [, projectId, action] = projectPath;
+            const currentUser = user(req);
+            const validProjectImage = value => /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(String(value || ''));
+            const projectCategories = ['Crochet','Knitting','Sewing','Jewelry making','Painting','Drawing','Pottery','Basket weaving','Embroidery','Woodworking','Other crafts'];
+            const serializeProject = row => row && ({
+                ...row,
+                gallery: JSON.parse(row.gallery || '[]'),
+                materials: JSON.parse(row.materials || '[]'),
+                tools: JSON.parse(row.tools || '[]'),
+                substitutions: JSON.parse(row.substitutions || '[]'),
+                steps: JSON.parse(row.steps || '[]'),
+                isLiked: currentUser ? Boolean(db.prepare('SELECT 1 FROM project_likes WHERE project_id=? AND user_id=?').get(row.id,currentUser.id)) : false,
+                isSaved: currentUser ? Boolean(db.prepare('SELECT 1 FROM project_saves WHERE project_id=? AND user_id=?').get(row.id,currentUser.id)) : false
+            });
+            const projectById = id => db.prepare(`
+                SELECT p.*, (SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,
+                       (SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,
+                       (SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments
+                FROM projects p WHERE p.id=?
+            `).get(Number(id));
+            const requiredUser = () => {
+                if (currentUser) return false;
+                send(res,401,{error:'Sign in to continue.'});
+                return true;
+            };
+
+            if (req.method === 'GET' && !projectId) {
+                const limit=Math.min(60,Math.max(1,Number(url.searchParams.get('limit'))||36));
+                const offset=Math.max(0,Number(url.searchParams.get('offset'))||0);
+                const search=`%${String(url.searchParams.get('q')||'').trim().slice(0,100)}%`;
+                const material=`%${String(url.searchParams.get('material')||'').trim().slice(0,80)}%`;
+                const category=url.searchParams.get('category')||'';
+                const difficulty=url.searchParams.get('difficulty')||'';
+                const minMinutes=Number(url.searchParams.get('minMinutes'))||0;
+                const maxMinutes=Number(url.searchParams.get('maxMinutes'))||0;
+                const sort=url.searchParams.get('sort')||'recent';
+                const order=sort==='popular'?'likes DESC, p.created DESC':sort==='easy'?"CASE p.difficulty WHEN 'Beginner' THEN 0 WHEN 'Intermediate' THEN 1 ELSE 2 END, p.created DESC":'p.created DESC';
+                const rows=db.prepare(`SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE (p.title LIKE ? OR p.description LIKE ? OR p.category LIKE ? OR p.materials LIKE ?) AND (?='' OR p.category=?) AND (?='' OR p.difficulty=?) AND (?=0 OR p.minutes>=?) AND (?=0 OR p.minutes<=?) AND (?='%%' OR p.materials LIKE ?) ORDER BY ${order} LIMIT ? OFFSET ?`).all(search,search,search,search,category,category,difficulty,difficulty,minMinutes,minMinutes,maxMinutes,maxMinutes,material,material,limit+1,offset);
+                const hasMore=rows.length>limit;if(hasMore)rows.pop();
+                return send(res,200,{projects:rows.map(serializeProject),hasMore});
+            }
+
+            if (req.method === 'POST' && !projectId) {
+                if(requiredUser())return;
+                const b=await body(req);
+                const validSteps=Array.isArray(b.steps)?b.steps.filter(x=>x&&String(x.text||'').trim()).slice(0,40):[];
+                const materials=Array.isArray(b.materials)?b.materials.filter(x=>x&&String(x.name||'').trim()).slice(0,30):[];
+                if(!String(b.title||'').trim()||!String(b.description||'').trim()||!projectCategories.includes(b.category)||!['Beginner','Intermediate','Advanced'].includes(b.difficulty)||!Number.isInteger(Number(b.minutes))||Number(b.minutes)<1||!validProjectImage(b.coverImage)||!materials.length||validSteps.length<3)return send(res,400,{error:'Add a title, description, craft, difficulty, time, cover photo, materials, and at least three complete steps.'});
+                const images=[b.coverImage,...(Array.isArray(b.gallery)?b.gallery:[]),...validSteps.map(x=>x.image||'')].filter(Boolean);
+                if(images.some(x=>!validProjectImage(x)||String(x).length>1800000)||images.length>9)return send(res,400,{error:'Project photos must be images under about 1.3 MB each, with no more than 9 photos total.'});
+                const result=db.prepare('INSERT INTO projects(creator_id,creator_name,title,description,category,difficulty,minutes,cover_image,gallery,materials,tools,substitutions,steps) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(currentUser.id,currentUser.name,String(b.title).trim().slice(0,100),String(b.description).trim().slice(0,1500),String(b.category).slice(0,50),b.difficulty,Number(b.minutes),b.coverImage,JSON.stringify((Array.isArray(b.gallery)?b.gallery:[]).slice(0,5)),JSON.stringify(materials),JSON.stringify((Array.isArray(b.tools)?b.tools:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify((Array.isArray(b.substitutions)?b.substitutions:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify(validSteps));
+                return send(res,201,{project:serializeProject(projectById(result.lastInsertRowid))});
+            }
+
+            if(projectId && req.method==='GET' && !action){const row=projectById(projectId);return row?send(res,200,{project:serializeProject(row)}):send(res,404,{error:'Project not found.'})}
+            if(projectId && action==='comments' && req.method==='GET'){
+                if(!projectById(projectId))return send(res,404,{error:'Project not found.'});
+                const comments=db.prepare('SELECT c.id,c.message,c.created,u.name creator FROM project_comments c JOIN users u ON u.id=c.user_id WHERE c.project_id=? ORDER BY c.created DESC LIMIT 100').all(Number(projectId));return send(res,200,{comments});
+            }
+            if(projectId && action==='comments' && req.method==='POST'){
+                if(requiredUser())return;const b=await body(req),message=String(b.message||'').trim();if(!message||message.length>1000)return send(res,400,{error:'Write a comment under 1,000 characters.'});if(!projectById(projectId))return send(res,404,{error:'Project not found.'});db.prepare('INSERT INTO project_comments(project_id,user_id,message) VALUES(?,?,?)').run(Number(projectId),currentUser.id,message);return send(res,201,{ok:true});
+            }
+            if(projectId && ['like','save'].includes(action) && req.method==='POST'){
+                if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});const table=action==='like'?'project_likes':'project_saves';const found=db.prepare(`SELECT 1 FROM ${table} WHERE project_id=? AND user_id=?`).get(Number(projectId),currentUser.id);if(found)db.prepare(`DELETE FROM ${table} WHERE project_id=? AND user_id=?`).run(Number(projectId),currentUser.id);else db.prepare(`INSERT INTO ${table}(project_id,user_id) VALUES(?,?)`).run(Number(projectId),currentUser.id);return send(res,200,{active:!found});
+            }
+            if(projectId && action==='report' && req.method==='POST'){
+                if(requiredUser())return;const b=await body(req),reason=String(b.reason||'').trim();if(!reason)return send(res,400,{error:'Choose a reason for the report.'});if(!projectById(projectId))return send(res,404,{error:'Project not found.'});db.prepare('INSERT OR REPLACE INTO project_reports(project_id,user_id,reason) VALUES(?,?,?)').run(Number(projectId),currentUser.id,reason.slice(0,500));return send(res,201,{ok:true});
+            }
+            if(projectId && req.method==='PATCH' && !action){
+                if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});if(row.creator_id!==currentUser.id)return send(res,403,{error:'Only the project creator can edit this project.'});const b=await body(req);const validSteps=Array.isArray(b.steps)?b.steps.filter(x=>x&&String(x.text||'').trim()).slice(0,40):[];const materials=Array.isArray(b.materials)?b.materials.filter(x=>x&&String(x.name||'').trim()).slice(0,30):[];if(!String(b.title||'').trim()||!String(b.description||'').trim()||!projectCategories.includes(b.category)||!['Beginner','Intermediate','Advanced'].includes(b.difficulty)||!Number.isInteger(Number(b.minutes))||Number(b.minutes)<1||!validProjectImage(b.coverImage)||!materials.length||validSteps.length<3)return send(res,400,{error:'Complete the title, description, craft, difficulty, time, cover photo, materials, and at least three steps.'});const images=[b.coverImage,...(Array.isArray(b.gallery)?b.gallery:[]),...validSteps.map(x=>x.image||'')].filter(Boolean);if(images.some(x=>!validProjectImage(x)||String(x).length>1800000)||images.length>9)return send(res,400,{error:'Project photos must be images under about 1.3 MB each, with no more than 9 photos total.'});db.prepare("UPDATE projects SET title=?,description=?,category=?,difficulty=?,minutes=?,cover_image=?,gallery=?,materials=?,tools=?,substitutions=?,steps=?,updated=CURRENT_TIMESTAMP WHERE id=?").run(String(b.title).trim().slice(0,100),String(b.description).trim().slice(0,1500),String(b.category).slice(0,50),b.difficulty,Number(b.minutes),b.coverImage,JSON.stringify((Array.isArray(b.gallery)?b.gallery:[]).slice(0,5)),JSON.stringify(materials),JSON.stringify((Array.isArray(b.tools)?b.tools:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify((Array.isArray(b.substitutions)?b.substitutions:[]).filter(x=>String(x).trim()).slice(0,20)),JSON.stringify(validSteps),Number(projectId));return send(res,200,{project:serializeProject(projectById(projectId))});
+            }
+            if(projectId && req.method==='DELETE' && !action){if(requiredUser())return;const row=projectById(projectId);if(!row)return send(res,404,{error:'Project not found.'});if(row.creator_id!==currentUser.id)return send(res,403,{error:'Only the project creator can delete this project.'});db.prepare('DELETE FROM projects WHERE id=?').run(Number(projectId));return send(res,200,{ok:true})}
+            return send(res,405,{error:'Unsupported project action.'});
+        }
+
+        if (req.method === 'GET' && url.pathname === '/api/my-projects') {
+            const currentUser=user(req);if(!currentUser)return send(res,401,{error:'Sign in to view your projects.'});
+            const rows=db.prepare('SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE p.creator_id=? ORDER BY p.updated DESC').all(currentUser.id);
+            return send(res,200,{projects:rows});
+        }
+
         // Handle unknown API endpoints
 
         if (url.pathname.startsWith('/api/')) {
@@ -661,6 +834,14 @@ const server = http.createServer(async (req, res) => {
             });
         }
 
+
+        // Protect listing creation at the server as well as in the page.
+        const protectedPages = ['/listing.html','/inbox.html','/project-form.html','/my-projects.html'];
+        if (req.method === 'GET' && protectedPages.includes(url.pathname) && !user(req)) {
+            const next = `${path.basename(url.pathname)}${url.search}`;
+            res.writeHead(302, { location: `/signin.html?next=${encodeURIComponent(next)}`, 'cache-control': 'no-store' });
+            return res.end();
+        }
 
         // Serve website files
 
@@ -689,7 +870,11 @@ const server = http.createServer(async (req, res) => {
                 '.html': 'text/html; charset=utf-8',
                 '.css': 'text/css; charset=utf-8',
                 '.js': 'text/javascript; charset=utf-8',
-                '.svg': 'image/svg+xml'
+                '.svg': 'image/svg+xml',
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.webp': 'image/webp'
             }[path.extname(file)] || 'application/octet-stream';
 
             res.writeHead(200, {
