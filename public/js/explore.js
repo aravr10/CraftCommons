@@ -277,9 +277,23 @@ const $ = (id) => document.getElementById(id),
     form = $("filters"),
     dialog = $("listing-detail"),
     myListings = $("my-listings"),
-    myListingsHelp = $("my-listings-help");
+    myListingsHelp = $("my-listings-help"),
+    savedOnly = $("saved-only");
 
 let currentUser = null;
+
+function readSavedSupplies() {
+    try {
+        const stored = JSON.parse(localStorage.getItem("craftCommons.savedSupplies") || "[]");
+        if (!Array.isArray(stored)) throw new Error("Saved supplies must be a list.");
+        return new Set(stored.map(String));
+    } catch (error) {
+        console.error("Could not read saved supplies.", error);
+        return new Set();
+    }
+}
+
+const savedSupplies = readSavedSupplies();
 
 craftCategories.forEach((x) => category.add(new Option(x, x)));
 
@@ -302,6 +316,66 @@ const fields = [
 
 let currentPage = 1;
 const pageSize = 9;
+let filterUrlEntryOpen = false;
+let filterUrlTimeout;
+
+function applyUrlFilters() {
+    const params = new URLSearchParams(location.search);
+    const filterValues = {
+        search: params.get("q"),
+        category: params.get("category"),
+        material: params.get("material"),
+        condition: params.get("condition"),
+        price: params.get("price"),
+        location: params.get("location"),
+        sort: params.get("sort"),
+    };
+
+    Object.entries(filterValues).forEach(([id, value]) => {
+        const input = $(id);
+        if (value !== null && [...input.options].some((option) => option.value === value)) {
+            input.value = value;
+        }
+    });
+
+    $("free").checked = params.get("free") === "1";
+    $("exchange").checked = params.get("exchange") === "1";
+}
+
+function syncUrlFilters() {
+    const params = new URLSearchParams();
+    const values = {
+        q: $("search").value.trim(),
+        category: category.value,
+        material: material.value,
+        condition: $("condition").value,
+        price: $("price").value,
+        location: $("location").value.trim(),
+        sort: $("sort").value === "recent" ? "" : $("sort").value,
+    };
+
+    Object.entries(values).forEach(([key, value]) => {
+        if (value) params.set(key, value);
+    });
+    if ($("free").checked) params.set("free", "1");
+    if ($("exchange").checked) params.set("exchange", "1");
+
+    const query = params.toString();
+    const nextUrl = `${location.pathname}${query ? `?${query}` : ""}${location.hash}`;
+    const currentUrl = `${location.pathname}${location.search}${location.hash}`;
+    if (nextUrl === currentUrl) return;
+
+    if (filterUrlEntryOpen) history.replaceState(null, "", nextUrl);
+    else {
+        history.pushState(null, "", nextUrl);
+        filterUrlEntryOpen = true;
+    }
+
+    clearTimeout(filterUrlTimeout);
+    filterUrlTimeout = setTimeout(() => {
+        filterUrlEntryOpen = false;
+    }, 700);
+}
 
 function draw() {
     window.supplyImageObserver?.disconnect();
@@ -309,15 +383,22 @@ function draw() {
 
     let rows = supplies.filter((x) =>
         (!q ||
-            [x.title, x.material, x.category, x.description].some((v) =>
-                String(v || "").toLowerCase().includes(q)
-            )) &&
+            [
+                x.title,
+                x.material,
+                x.category,
+                x.description,
+                x.quantity,
+                x.location,
+                x.owner,
+            ].some((v) => String(v || "").toLowerCase().includes(q))) &&
         (!$("category").value || x.category === $("category").value) &&
         (!$("material").value || x.material === $("material").value) &&
         (!$("condition").value || x.condition === $("condition").value) &&
         (!$("price").value || x.price <= Number($("price").value)) &&
         (!$("free").checked || x.price === 0) &&
         (!$("exchange").checked || x.exchange) &&
+        (!savedOnly.checked || savedSupplies.has(String(x.id))) &&
         (!myListings.checked || (!x.demo && String(x.owner_id) === String(currentUser?.id))) &&
         (!$("location").value ||
             String(x.location || "").toLowerCase().includes(
@@ -364,16 +445,10 @@ function draw() {
         const card = document.createElement("article");
 
         card.className = "supply-card";
-        card.tabIndex = 0;
-
-        card.setAttribute("role", "button");
-
-        card.setAttribute(
-            "aria-label",
-            `View ${x.title}, ${x.price === 0 ? "free" : "$" + x.price}`,
-        );
-
+        const isSaved = savedSupplies.has(String(x.id));
         card.innerHTML = `
+            <button class="supply-card-open" type="button"
+                aria-label="View ${x.title}, ${x.price === 0 ? "free" : "$" + x.price}">
             <div class="supply-photo" data-image="${imageUrl(x)}">
                 <span class="supply-badge ${x.exchange ? "exchange" : ""}">
                     ${
@@ -408,14 +483,43 @@ function draw() {
                 <p class="supply-owner">Shared by ${x.owner}</p>
 
             </div>
+            </button>
+            <button class="supply-save" type="button" aria-pressed="${isSaved}"
+                title="${isSaved ? "Remove from" : "Save to"} saved supplies"
+                aria-label="${isSaved ? "Remove" : "Save"} ${x.title} ${isSaved ? "from" : "to"} saved supplies">
+                ${isSaved ? "★" : "☆"}
+            </button>
         `;
 
-        card.addEventListener("click", () => openDetail(x));
+        card.querySelector(".supply-card-open").addEventListener("click", () => openDetail(x));
+        card.querySelector(".supply-save").addEventListener("click", (event) => {
+            const button = event.currentTarget;
+            const id = String(x.id);
+            const wasSaved = savedSupplies.has(id);
+            if (wasSaved) savedSupplies.delete(id);
+            else savedSupplies.add(id);
 
-        card.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                openDetail(x);
+            try {
+                localStorage.setItem(
+                    "craftCommons.savedSupplies",
+                    JSON.stringify([...savedSupplies]),
+                );
+                const nowSaved = savedSupplies.has(id);
+                button.setAttribute("aria-pressed", String(nowSaved));
+                button.setAttribute(
+                    "aria-label",
+                    `${nowSaved ? "Remove" : "Save"} ${x.title} ${nowSaved ? "from" : "to"} saved supplies`,
+                );
+                button.title = `${nowSaved ? "Remove from" : "Save to"} saved supplies`;
+                button.textContent = nowSaved ? "★" : "☆";
+                if (savedOnly.checked) draw();
+            } catch (error) {
+                console.error("Could not save this supply.", error);
+                if (wasSaved) savedSupplies.add(id);
+                else savedSupplies.delete(id);
+                savedOnly.checked = false;
+                draw();
+                $("result-count").textContent = "Could not save supplies in this browser.";
             }
         });
 
@@ -426,6 +530,16 @@ function draw() {
 
     $("empty-state").hidden = rows.length > 0;
     grid.hidden = rows.length === 0;
+    if (rows.length === 0 && savedOnly.checked) {
+        $("empty-state").querySelector("h2").textContent = "No saved supplies yet.";
+        $("empty-state").querySelector("p").textContent =
+            "Save a supply with the star on its card, and it will be waiting here.";
+    } else {
+        $("empty-state").querySelector("h2").textContent = "Nothing on this shelf just yet.";
+        $("empty-state").querySelector("p").textContent =
+            "Try a broader search or clear a filter to see more community supplies.";
+    }
+    syncUrlFilters();
 }
 
 function openDetail(x) {
@@ -599,6 +713,14 @@ form.addEventListener("reset", () => {
 });
 
 myListings.addEventListener("change", refreshServerListings);
+window.addEventListener("popstate", () => {
+    clearTimeout(filterUrlTimeout);
+    filterUrlEntryOpen = false;
+    form.reset();
+    applyUrlFilters();
+    currentPage = 1;
+    draw();
+});
 
 fetch("/api/me", { credentials: "same-origin" })
     .then((response) => {
@@ -724,8 +846,6 @@ $("next-page").addEventListener("click", async () => {
     draw();
     $("listing-grid").scrollIntoView({ behavior: "smooth", block: "start" });
 });
-$("clear-filters").click();
-const initialQuery = new URLSearchParams(location.search).get("q");
-if (initialQuery) $("search").value = initialQuery;
+applyUrlFilters();
 draw();
 loadListings();
