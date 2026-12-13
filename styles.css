@@ -1249,3 +1249,7 @@ button:focus-visible {
 .site-footer .brand-light .brand-mark {
     background: transparent;
 }
+.ticker .craft-symbol {
+    background-image: url('assets/craft-commons-mark-green.png');
+    background-size: contain;
+}
