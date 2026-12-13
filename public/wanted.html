@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#f5f2e9">
+        <meta name="description"
+            content="Ask the Craft Commons community for materials you need. Arrange a donation, exchange, or purchase directly with a maker.">
+        <title>Wanted materials — Craft Commons</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,20,1;9..144,600,20,1&display=swap"
+            rel="stylesheet">
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/wanted.css">
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to wanted materials</a>
+        <header class="site-header">
+            <a class="brand" href="index.html">
+                <span class="brand-mark" aria-hidden="true">
+                    <img src="assets/craft-commons-mark.png" alt="">
+                </span>
+                <span>craft commons</span>
+            </a>
+            <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav"
+                aria-label="Open navigation">
+                <span></span><span></span>
+            </button>
+            <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+                <a href="explore.html">Explore supplies</a>
+                <a href="wanted.html" aria-current="page">Wanted board</a>
+                <a href="projects.html">Projects</a>
+                <a href="index.html#how-it-works">How it works</a>
+                <a class="sign-in" href="signin.html">Sign in</a>
+                <a class="button button-small" href="listing.html">Share supplies <span>↗</span></a>
+            </nav>
+        </header>
+
+        <main id="main" class="wanted-page">
+            <section class="wanted-intro">
+                <p class="eyebrow">Good materials find their makers</p>
+                <h1>Tell us what<br>you’re <em>looking for.</em></h1>
+                <p>Post the missing piece of your project. A neighbor might have it to give, trade, or sell.</p>
+            </section>
+
+            <div class="wanted-layout">
+                <aside class="wanted-create">
+                    <form id="wanted-form" novalidate>
+                        <div class="wanted-form-heading">
+                            <p class="eyebrow">Put it out there</p>
+                            <h2>What do you need?</h2>
+                            <p>Share a general pickup area only. Keep your street address private.</p>
+                        </div>
+                        <label class="wanted-field">
+                            Request title
+                            <input name="title" required maxlength="100"
+                                placeholder="e.g. Cotton fabric for a quilt">
+                        </label>
+                        <div class="wanted-field-row">
+                            <label class="wanted-field">
+                                Craft
+                                <select name="category" required>
+                                    <option value="">Choose a craft</option>
+                                    <option>Yarn & textiles</option>
+                                    <option>Sewing & quilting</option>
+                                    <option>Jewelry making</option>
+                                    <option>Pottery & ceramics</option>
+                                    <option>Painting & drawing</option>
+                                    <option>Basket weaving</option>
+                                    <option>Woodworking</option>
+                                    <option>Other crafts</option>
+                                </select>
+                            </label>
+                            <label class="wanted-field">
+                                Material
+                                <input name="material" required maxlength="100"
+                                    placeholder="e.g. Linen, clay">
+                            </label>
+                        </div>
+                        <label class="wanted-field">
+                            What are you hoping to find?
+                            <textarea name="description" rows="3" required maxlength="1200"
+                                placeholder="Colour, size, condition, or anything else that would help."></textarea>
+                        </label>
+                        <div class="wanted-field-row">
+                            <label class="wanted-field">
+                                How much?
+                                <input name="quantity" maxlength="120"
+                                    placeholder="e.g. 2 metres, a handful">
+                            </label>
+                            <label class="wanted-field">
+                                Pickup area
+                                <input name="location" maxlength="100"
+                                    placeholder="Neighbourhood or city">
+                            </label>
+                        </div>
+                        <fieldset class="wanted-methods">
+                            <legend>What kinds of offer work for you?</legend>
+                            <label><input type="checkbox" name="methods" value="donation">
+                                Donation</label>
+                            <label><input type="checkbox" name="methods" value="exchange">
+                                Exchange</label>
+                            <label><input type="checkbox" name="methods" value="sale">
+                                Purchase</label>
+                        </fieldset>
+                        <label class="wanted-field">
+                            Maximum price, if buying
+                            <span class="wanted-budget">
+                                <span aria-hidden="true">$</span>
+                                <input name="budget" type="number" min="0" max="100000"
+                                    step="0.01" placeholder="No limit">
+                            </span>
+                        </label>
+                        <p id="wanted-form-status" class="wanted-status" role="status"
+                            aria-live="polite"></p>
+                        <div class="wanted-form-actions">
+                            <button class="button" type="submit">Post request</button>
+                            <button id="cancel-edit" class="text-link" type="button" hidden>
+                                Cancel edit
+                            </button>
+                        </div>
+                    </form>
+                    <p id="wanted-auth-note" class="wanted-auth-note" hidden>
+                        <a href="signin.html?next=wanted.html">Sign in</a> to post, comment, or make an offer.
+                    </p>
+                </aside>
+
+                <section class="wanted-board" aria-label="Community material requests">
+                    <div class="wanted-board-heading">
+                        <div>
+                            <p class="eyebrow">From the community</p>
+                            <h2>Open requests</h2>
+                        </div>
+                        <p id="wanted-count" aria-live="polite"></p>
+                    </div>
+                    <form id="wanted-filters" class="wanted-filters">
+                        <label class="wanted-search">
+                            Search requests
+                            <input id="wanted-search" type="search"
+                                placeholder="Material, craft, or area">
+                        </label>
+                        <label>
+                            Craft
+                            <select id="wanted-category">
+                                <option value="">All crafts</option>
+                                <option>Yarn & textiles</option>
+                                <option>Sewing & quilting</option>
+                                <option>Jewelry making</option>
+                                <option>Pottery & ceramics</option>
+                                <option>Painting & drawing</option>
+                                <option>Basket weaving</option>
+                                <option>Woodworking</option>
+                                <option>Other crafts</option>
+                            </select>
+                        </label>
+                        <label>
+                            Offer type
+                            <select id="wanted-method">
+                                <option value="">Any offer</option>
+                                <option value="donation">Donation</option>
+                                <option value="exchange">Exchange</option>
+                                <option value="sale">Purchase</option>
+                            </select>
+                        </label>
+                        <label>
+                            View
+                            <select id="wanted-view">
+                                <option value="board">All requests</option>
+                                <option value="mine">My requests</option>
+                                <option value="offers">My offers</option>
+                            </select>
+                        </label>
+                        <label>
+                            Status
+                            <select id="wanted-status-filter">
+                                <option value="Open">Open</option>
+                                <option value="Fulfilled">Fulfilled</option>
+                                <option value="Closed">Closed</option>
+                                <option value="all">All statuses</option>
+                            </select>
+                        </label>
+                        <button id="clear-wanted-filters" class="text-link" type="reset">
+                            Clear filters
+                        </button>
+                    </form>
+                    <p id="wanted-board-status" class="wanted-status" role="status"
+                        aria-live="polite"></p>
+                    <div id="wanted-grid" class="wanted-grid"></div>
+                    <div id="wanted-empty" class="wanted-empty" hidden>
+                        <h3>No requests found.</h3>
+                        <p>Try a different search or be the first to ask for a material.</p>
+                    </div>
+                    <button id="wanted-more" class="button button-outline wanted-more" type="button"
+                        hidden>Load more requests</button>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a class="brand brand-light" href="index.html">
+                        <span class="brand-mark" aria-hidden="true">
+                            <img src="assets/craft-commons-mark-green.png" alt="">
+                        </span>
+                        <span>craft commons</span>
+                    </a>
+                    <p>Creativity belongs to everyone.<br>Let’s pass the good stuff on.</p>
+                </div>
+                <div class="footer-links">
+                    <div>
+                        <h2>Explore</h2>
+                        <a href="explore.html">Find supplies</a>
+                        <a href="wanted.html">Wanted board</a>
+                        <a href="projects.html">Craft projects</a>
+                    </div>
+                    <div>
+                        <h2>Get involved</h2>
+                        <a href="listing.html">Share materials</a>
+                        <a href="mailto:hello@craftcommons.example">Get in touch</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Craft Commons</span>
+                <a href="#main">Back to top ↑</a>
+            </div>
+        </footer>
+
+        <dialog id="wanted-detail" class="wanted-detail">
+            <button class="wanted-dialog-close" type="button" aria-label="Close request details">×</button>
+            <div id="wanted-detail-content"></div>
+        </dialog>
+        <script src="js/script.js"></script>
+        <script src="js/session-ui.js"></script>
+        <script src="js/wanted.js"></script>
+    </body>
+</html>

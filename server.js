@@ -63,6 +63,53 @@ db.exec(`
         UNIQUE(listing_id, requester_id)
     );
 
+    CREATE TABLE IF NOT EXISTS wanted_requests (
+        id INTEGER PRIMARY KEY,
+        requester_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        material TEXT NOT NULL,
+        description TEXT NOT NULL,
+        quantity TEXT NOT NULL DEFAULT '',
+        location TEXT NOT NULL DEFAULT '',
+        methods TEXT NOT NULL,
+        budget REAL,
+        status TEXT NOT NULL DEFAULT 'Open'
+            CHECK(status IN ('Open', 'Fulfilled', 'Closed')),
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS wanted_offers (
+        id INTEGER PRIMARY KEY,
+        request_id INTEGER NOT NULL REFERENCES wanted_requests(id) ON DELETE CASCADE,
+        giver_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        method TEXT NOT NULL CHECK(method IN ('donation', 'exchange', 'sale')),
+        amount REAL,
+        exchange_for TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'Pending'
+            CHECK(status IN ('Pending', 'Accepted', 'Declined', 'Withdrawn')),
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(request_id, giver_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS wanted_comments (
+        id INTEGER PRIMARY KEY,
+        request_id INTEGER NOT NULL REFERENCES wanted_requests(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        message TEXT NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS wanted_messages (
+        id INTEGER PRIMARY KEY,
+        offer_id INTEGER NOT NULL REFERENCES wanted_offers(id) ON DELETE CASCADE,
+        sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        message TEXT NOT NULL,
+        created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
     CREATE TABLE IF NOT EXISTS projects (
         id INTEGER PRIMARY KEY,
         creator_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -585,6 +632,545 @@ const server = http.createServer(async (req, res) => {
             return send(res, 200, { listings: rows, hasMore });
         }
 
+        const wantedPath = url.pathname.match(
+            /^\/api\/wanted(?:\/(\d+))?(?:\/(comments|offers|status))?$/,
+        );
+
+        if (wantedPath) {
+            const [, requestId, action] = wantedPath;
+            const currentUser = user(req);
+
+            if (req.method === "GET" && !requestId) {
+                const search = String(url.searchParams.get("q") || "").trim().slice(0, 100);
+                const category = String(url.searchParams.get("category") || "");
+                const method = String(url.searchParams.get("method") || "");
+                const status = String(url.searchParams.get("status") || "Open");
+                const view = String(url.searchParams.get("view") || "board");
+                const limit = Math.min(
+                    60,
+                    Math.max(1, Number(url.searchParams.get("limit")) || 30),
+                );
+                const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+                const methods = ["donation", "exchange", "sale"];
+
+                if (method && !methods.includes(method)) {
+                    return send(res, 400, { error: "Choose a valid offer method." });
+                }
+                if (!["Open", "Fulfilled", "Closed", "all"].includes(status)) {
+                    return send(res, 400, { error: "Choose a valid request status." });
+                }
+                if (!["board", "mine", "offers"].includes(view)) {
+                    return send(res, 400, { error: "Choose a valid board view." });
+                }
+                if (["mine", "offers"].includes(view) && !currentUser) {
+                    return send(res, 401, { error: "Sign in to view your requests." });
+                }
+
+                const clauses = ["1=1"];
+                const params = [currentUser?.id || 0];
+                if (search) {
+                    clauses.push(
+                        "(w.title LIKE ? OR w.material LIKE ? OR w.description LIKE ? OR w.location LIKE ?)",
+                    );
+                    const term = `%${search}%`;
+                    params.push(term, term, term, term);
+                }
+                if (category) {
+                    clauses.push("w.category = ?");
+                    params.push(category);
+                }
+                if (method) {
+                    clauses.push("instr(w.methods, ?) > 0");
+                    params.push(`"${method}"`);
+                }
+                if (status !== "all") {
+                    clauses.push("w.status = ?");
+                    params.push(status);
+                }
+                if (view === "mine") {
+                    clauses.push("w.requester_id = ?");
+                    params.push(currentUser.id);
+                } else if (view === "offers") {
+                    clauses.push(
+                        "EXISTS (SELECT 1 FROM wanted_offers wo WHERE wo.request_id=w.id AND wo.giver_id=?)",
+                    );
+                    params.push(currentUser.id);
+                }
+
+                const rows = db.prepare(`
+                    SELECT w.*, u.name requester,
+                        (SELECT COUNT(*) FROM wanted_comments c WHERE c.request_id=w.id) comment_count,
+                        (SELECT COUNT(*) FROM wanted_offers o WHERE o.request_id=w.id) offer_count,
+                        EXISTS (SELECT 1 FROM wanted_offers o WHERE o.request_id=w.id AND o.giver_id=?) has_my_offer
+                    FROM wanted_requests w
+                    JOIN users u ON u.id=w.requester_id
+                    WHERE ${clauses.join(" AND ")}
+                    ORDER BY CASE w.status WHEN 'Open' THEN 0 WHEN 'Fulfilled' THEN 1 ELSE 2 END,
+                        w.updated DESC, w.created DESC
+                    LIMIT ? OFFSET ?
+                `).all(...params, limit + 1, offset);
+                const hasMore = rows.length > limit;
+                if (hasMore) rows.pop();
+                return send(res, 200, {
+                    requests: rows.map((row) => ({
+                        ...row,
+                        methods: JSON.parse(row.methods),
+                        has_my_offer: Boolean(row.has_my_offer),
+                    })),
+                    hasMore,
+                });
+            }
+
+            if (requestId && req.method === "GET" && !action) {
+                const request = db.prepare(`
+                    SELECT w.*, u.name requester,
+                        (SELECT COUNT(*) FROM wanted_comments c WHERE c.request_id=w.id) comment_count,
+                        (SELECT COUNT(*) FROM wanted_offers o WHERE o.request_id=w.id) offer_count
+                    FROM wanted_requests w
+                    JOIN users u ON u.id=w.requester_id
+                    WHERE w.id=?
+                `).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+
+                const comments = db.prepare(`
+                    SELECT c.id, c.user_id, c.message, c.created, u.name author
+                    FROM wanted_comments c JOIN users u ON u.id=c.user_id
+                    WHERE c.request_id=? ORDER BY c.created, c.id
+                `).all(Number(requestId));
+                let offers = [];
+                if (currentUser && Number(currentUser.id) === Number(request.requester_id)) {
+                    offers = db.prepare(`
+                        SELECT o.*, u.name giver FROM wanted_offers o
+                        JOIN users u ON u.id=o.giver_id
+                        WHERE o.request_id=? ORDER BY o.created DESC, o.id DESC
+                    `).all(Number(requestId));
+                } else if (currentUser) {
+                    offers = db.prepare(`
+                        SELECT o.*, u.name giver FROM wanted_offers o
+                        JOIN users u ON u.id=o.giver_id
+                        WHERE o.request_id=? AND o.giver_id=?
+                    `).all(Number(requestId), currentUser.id);
+                }
+
+                offers = offers.map((offer) => ({
+                    ...offer,
+                    messages: db.prepare(`
+                        SELECT m.id, m.sender_id, m.message, m.created, u.name sender
+                        FROM wanted_messages m JOIN users u ON u.id=m.sender_id
+                        WHERE m.offer_id=? ORDER BY m.created, m.id
+                    `).all(offer.id),
+                }));
+
+                return send(res, 200, {
+                    request: { ...request, methods: JSON.parse(request.methods) },
+                    comments,
+                    offers,
+                    isOwner: Boolean(
+                        currentUser &&
+                            Number(currentUser.id) === Number(request.requester_id),
+                    ),
+                    myOffer: Boolean(
+                        currentUser && offers.some((offer) =>
+                            Number(offer.giver_id) === Number(currentUser.id)
+                        ),
+                    ),
+                });
+            }
+
+            if (req.method === "POST" && !requestId && !action) {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to post a request." });
+                }
+                const b = await body(req);
+                const title = String(b.title || "").trim();
+                const category = String(b.category || "").trim();
+                const material = String(b.material || "").trim();
+                const description = String(b.description || "").trim();
+                const quantity = String(b.quantity || "").trim();
+                const location = String(b.location || "").trim();
+                const acceptedMethods = [...new Set(
+                    (Array.isArray(b.methods) ? b.methods : [])
+                        .filter((method) =>
+                            ["donation", "exchange", "sale"].includes(method)
+                        ),
+                )];
+                const budget = b.budget === "" || b.budget == null
+                    ? null
+                    : Number(b.budget);
+
+                if (
+                    title.length < 3 || title.length > 100 ||
+                    !category || category.length > 60 ||
+                    !material || material.length > 100 ||
+                    description.length < 10 || description.length > 1200 ||
+                    quantity.length > 120 || location.length > 100 ||
+                    !acceptedMethods.length ||
+                    (budget !== null &&
+                        (!Number.isFinite(budget) || budget < 0 || budget > 100000))
+                ) {
+                    return send(res, 400, {
+                        error: "Check the title, material, description, offer methods, and budget.",
+                    });
+                }
+                if (budget !== null && !acceptedMethods.includes("sale")) {
+                    return send(res, 400, {
+                        error: "A budget only applies when you accept a sale offer.",
+                    });
+                }
+
+                const result = db.prepare(`
+                    INSERT INTO wanted_requests(
+                        requester_id,title,category,material,description,quantity,location,methods,budget
+                    ) VALUES(?,?,?,?,?,?,?,?,?)
+                `).run(
+                    currentUser.id,
+                    title,
+                    category,
+                    material,
+                    description,
+                    quantity,
+                    location,
+                    JSON.stringify(acceptedMethods),
+                    budget,
+                );
+                return send(res, 201, { id: result.lastInsertRowid });
+            }
+
+            if (requestId && action === "comments" && req.method === "POST") {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to join the discussion." });
+                }
+                const request = db.prepare(
+                    "SELECT status FROM wanted_requests WHERE id=?",
+                ).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+                if (request.status === "Closed") {
+                    return send(res, 409, { error: "This discussion is closed." });
+                }
+                const message = String((await body(req)).message || "").trim();
+                if (!message || message.length > 1000) {
+                    return send(res, 400, { error: "Comments must be 1–1,000 characters." });
+                }
+                const result = db.prepare(`
+                    INSERT INTO wanted_comments(request_id,user_id,message) VALUES(?,?,?)
+                `).run(Number(requestId), currentUser.id, message);
+                db.prepare(
+                    "UPDATE wanted_requests SET updated=CURRENT_TIMESTAMP WHERE id=?",
+                ).run(Number(requestId));
+                return send(res, 201, { id: result.lastInsertRowid });
+            }
+
+            if (requestId && action === "offers" && req.method === "POST") {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to make an offer." });
+                }
+                const request = db.prepare(
+                    "SELECT * FROM wanted_requests WHERE id=?",
+                ).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+                if (Number(request.requester_id) === Number(currentUser.id)) {
+                    return send(res, 403, { error: "You cannot make an offer on your own request." });
+                }
+                if (request.status !== "Open") {
+                    return send(res, 409, { error: "This request is no longer open." });
+                }
+
+                const b = await body(req);
+                const method = String(b.method || "");
+                const message = String(b.message || "").trim();
+                const exchangeFor = String(b.exchangeFor || "").trim();
+                const amount = b.amount === "" || b.amount == null
+                    ? null
+                    : Number(b.amount);
+                const acceptedMethods = JSON.parse(request.methods);
+                if (!acceptedMethods.includes(method)) {
+                    return send(res, 400, { error: "The requester is not accepting that offer type." });
+                }
+                if (!message || message.length > 1000) {
+                    return send(res, 400, { error: "Add a message of up to 1,000 characters." });
+                }
+                if (
+                    (method === "sale" &&
+                        (!Number.isFinite(amount) || amount <= 0 ||
+                            (request.budget !== null && amount > request.budget))) ||
+                    (method === "exchange" && (!exchangeFor || exchangeFor.length > 200))
+                ) {
+                    return send(res, 400, {
+                        error: method === "sale"
+                            ? "Enter a positive price within the requester’s budget."
+                            : "Describe what you would like in exchange.",
+                    });
+                }
+
+                let offerId;
+                db.exec("BEGIN IMMEDIATE");
+                try {
+                    const existingOffer = db.prepare(
+                        "SELECT id,status FROM wanted_offers WHERE request_id=? AND giver_id=?",
+                    ).get(Number(requestId), currentUser.id);
+                    if (existingOffer && existingOffer.status !== "Withdrawn") {
+                        db.exec("ROLLBACK");
+                        return send(res, 409, {
+                            error: "You already offered on this request. Continue in your conversation.",
+                        });
+                    }
+                    if (existingOffer) {
+                        offerId = existingOffer.id;
+                        db.prepare(`
+                            UPDATE wanted_offers SET method=?,amount=?,exchange_for=?,
+                                status='Pending',updated=CURRENT_TIMESTAMP WHERE id=?
+                        `).run(
+                            method,
+                            method === "sale" ? amount : null,
+                            method === "exchange" ? exchangeFor : "",
+                            offerId,
+                        );
+                    } else {
+                        const result = db.prepare(`
+                            INSERT INTO wanted_offers(request_id,giver_id,method,amount,exchange_for)
+                            VALUES(?,?,?,?,?)
+                        `).run(
+                            Number(requestId),
+                            currentUser.id,
+                            method,
+                            method === "sale" ? amount : null,
+                            method === "exchange" ? exchangeFor : "",
+                        );
+                        offerId = result.lastInsertRowid;
+                    }
+                    db.prepare(`
+                        INSERT INTO wanted_messages(offer_id,sender_id,message) VALUES(?,?,?)
+                    `).run(offerId, currentUser.id, message);
+                    db.exec("COMMIT");
+                } catch (error) {
+                    db.exec("ROLLBACK");
+                    throw error;
+                }
+                return send(res, 201, { offerId });
+            }
+
+            if (requestId && action === "status" && req.method === "POST") {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to manage your request." });
+                }
+                const request = db.prepare(
+                    "SELECT * FROM wanted_requests WHERE id=?",
+                ).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+                if (Number(request.requester_id) !== Number(currentUser.id)) {
+                    return send(res, 403, { error: "Only the requester can change its status." });
+                }
+                const nextStatus = String((await body(req)).status || "");
+                if (
+                    !["Open", "Fulfilled", "Closed"].includes(nextStatus) ||
+                    nextStatus === request.status ||
+                    (nextStatus === "Open" && request.status !== "Closed") ||
+                    (nextStatus !== "Open" && request.status !== "Open")
+                ) {
+                    return send(res, 409, { error: "That status change is not available." });
+                }
+                db.prepare(`
+                    UPDATE wanted_requests SET status=?, updated=CURRENT_TIMESTAMP WHERE id=?
+                `).run(nextStatus, Number(requestId));
+                if (nextStatus !== "Open") {
+                    db.prepare(`
+                        UPDATE wanted_offers SET status='Declined', updated=CURRENT_TIMESTAMP
+                        WHERE request_id=? AND status='Pending'
+                    `).run(Number(requestId));
+                }
+                return send(res, 200, { status: nextStatus });
+            }
+
+            if (requestId && req.method === "PATCH" && !action) {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to edit your request." });
+                }
+                const request = db.prepare(
+                    "SELECT * FROM wanted_requests WHERE id=?",
+                ).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+                if (Number(request.requester_id) !== Number(currentUser.id)) {
+                    return send(res, 403, { error: "Only the requester can edit this post." });
+                }
+                if (request.status !== "Open") {
+                    return send(res, 409, { error: "Only open requests can be edited." });
+                }
+                const b = await body(req);
+                const title = String(b.title || "").trim();
+                const category = String(b.category || "").trim();
+                const material = String(b.material || "").trim();
+                const description = String(b.description || "").trim();
+                const quantity = String(b.quantity || "").trim();
+                const location = String(b.location || "").trim();
+                const acceptedMethods = [...new Set(
+                    (Array.isArray(b.methods) ? b.methods : [])
+                        .filter((method) =>
+                            ["donation", "exchange", "sale"].includes(method)
+                        ),
+                )];
+                const budget = b.budget === "" || b.budget == null
+                    ? null
+                    : Number(b.budget);
+                if (
+                    title.length < 3 || title.length > 100 ||
+                    !category || category.length > 60 ||
+                    !material || material.length > 100 ||
+                    description.length < 10 || description.length > 1200 ||
+                    quantity.length > 120 || location.length > 100 ||
+                    !acceptedMethods.length ||
+                    (budget !== null &&
+                        (!Number.isFinite(budget) || budget < 0 || budget > 100000)) ||
+                    (budget !== null && !acceptedMethods.includes("sale"))
+                ) {
+                    return send(res, 400, { error: "Check the request details and accepted offer methods." });
+                }
+                db.exec("BEGIN IMMEDIATE");
+                try {
+                    db.prepare(`
+                        UPDATE wanted_requests SET title=?,category=?,material=?,description=?,quantity=?,
+                            location=?,methods=?,budget=?,updated=CURRENT_TIMESTAMP
+                        WHERE id=?
+                    `).run(
+                        title,
+                        category,
+                        material,
+                        description,
+                        quantity,
+                        location,
+                        JSON.stringify(acceptedMethods),
+                        budget,
+                        Number(requestId),
+                    );
+                    db.prepare(`
+                        UPDATE wanted_offers SET status='Declined',updated=CURRENT_TIMESTAMP
+                        WHERE request_id=? AND status='Pending'
+                            AND (
+                                instr(?, '"' || method || '"')=0
+                                OR (method='sale' AND ? IS NOT NULL AND amount>?)
+                            )
+                    `).run(
+                        Number(requestId),
+                        JSON.stringify(acceptedMethods),
+                        budget,
+                        budget,
+                    );
+                    db.exec("COMMIT");
+                } catch (error) {
+                    db.exec("ROLLBACK");
+                    throw error;
+                }
+                return send(res, 200, { ok: true });
+            }
+
+            if (requestId && req.method === "DELETE" && !action) {
+                if (!currentUser) {
+                    return send(res, 401, { error: "Sign in to delete your request." });
+                }
+                const request = db.prepare(
+                    "SELECT requester_id FROM wanted_requests WHERE id=?",
+                ).get(Number(requestId));
+                if (!request) return send(res, 404, { error: "Request not found." });
+                if (Number(request.requester_id) !== Number(currentUser.id)) {
+                    return send(res, 403, { error: "Only the requester can delete this post." });
+                }
+                db.prepare("DELETE FROM wanted_requests WHERE id=?").run(Number(requestId));
+                return send(res, 200, { ok: true });
+            }
+
+            return send(res, 405, { error: "Unsupported wanted-board action." });
+        }
+
+        const offerPath = url.pathname.match(
+            /^\/api\/wanted\/offers\/(\d+)(?:\/(messages|accept|decline|withdraw))?$/,
+        );
+        if (offerPath) {
+            const [, offerId, action] = offerPath;
+            const currentUser = user(req);
+            if (!currentUser) {
+                return send(res, 401, { error: "Sign in to continue this conversation." });
+            }
+            const offer = db.prepare(`
+                SELECT o.*, w.requester_id, w.status request_status
+                FROM wanted_offers o JOIN wanted_requests w ON w.id=o.request_id
+                WHERE o.id=?
+            `).get(Number(offerId));
+            if (!offer) return send(res, 404, { error: "Offer not found." });
+            const isRequester = Number(offer.requester_id) === Number(currentUser.id);
+            const isGiver = Number(offer.giver_id) === Number(currentUser.id);
+            if (!isRequester && !isGiver) {
+                return send(res, 403, { error: "This conversation is private to its participants." });
+            }
+
+            if (action === "messages" && req.method === "POST") {
+                if (
+                    !["Pending", "Accepted"].includes(offer.status) ||
+                    offer.request_status === "Closed"
+                ) {
+                    return send(res, 409, { error: "This conversation is closed." });
+                }
+                const message = String((await body(req)).message || "").trim();
+                if (!message || message.length > 1000) {
+                    return send(res, 400, { error: "Messages must be 1–1,000 characters." });
+                }
+                const result = db.prepare(`
+                    INSERT INTO wanted_messages(offer_id,sender_id,message) VALUES(?,?,?)
+                `).run(Number(offerId), currentUser.id, message);
+                return send(res, 201, { id: result.lastInsertRowid });
+            }
+
+            if (
+                action &&
+                ["accept", "decline", "withdraw"].includes(action) &&
+                req.method === "POST"
+            ) {
+                if (
+                    (["accept", "decline"].includes(action) && !isRequester) ||
+                    (action === "withdraw" && !isGiver)
+                ) {
+                    return send(res, 403, {
+                        error: "Only the requester can accept or decline; only the giver can withdraw.",
+                    });
+                }
+                if (offer.status !== "Pending" || offer.request_status !== "Open") {
+                    return send(res, 409, { error: "This offer is no longer pending." });
+                }
+
+                const nextStatus = {
+                    accept: "Accepted",
+                    decline: "Declined",
+                    withdraw: "Withdrawn",
+                }[action];
+                if (action === "accept") {
+                    db.exec("BEGIN IMMEDIATE");
+                    try {
+                        db.prepare(`
+                            UPDATE wanted_offers SET status='Accepted', updated=CURRENT_TIMESTAMP
+                            WHERE id=? AND status='Pending'
+                        `).run(Number(offerId));
+                        db.prepare(`
+                            UPDATE wanted_offers SET status='Declined', updated=CURRENT_TIMESTAMP
+                            WHERE request_id=? AND id!=? AND status='Pending'
+                        `).run(offer.request_id, Number(offerId));
+                        db.prepare(`
+                            UPDATE wanted_requests SET status='Fulfilled', updated=CURRENT_TIMESTAMP
+                            WHERE id=? AND status='Open'
+                        `).run(offer.request_id);
+                        db.exec("COMMIT");
+                    } catch (error) {
+                        db.exec("ROLLBACK");
+                        throw error;
+                    }
+                } else {
+                    db.prepare(`
+                        UPDATE wanted_offers SET status=?, updated=CURRENT_TIMESTAMP
+                        WHERE id=? AND status='Pending'
+                    `).run(nextStatus, Number(offerId));
+                }
+                return send(res, 200, { status: nextStatus });
+            }
+            return send(res, 405, { error: "Unsupported offer action." });
+        }
+
         // Request a supply
 
         if (req.method === "POST" && url.pathname === "/api/requests") {
@@ -918,7 +1504,7 @@ const server = http.createServer(async (req, res) => {
                     ? "CASE p.difficulty WHEN 'Beginner' THEN 0 WHEN 'Intermediate' THEN 1 ELSE 2 END, p.created DESC"
                     : "p.created DESC";
                 const rows = db.prepare(
-                    `SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE (p.title LIKE ? OR p.description LIKE ? OR p.category LIKE ? OR p.materials LIKE ?) AND (?='' OR p.category=?) AND (?='' OR p.difficulty=?) AND (?=0 OR p.minutes>=?) AND (?=0 OR p.minutes<=?) AND (?='%%' OR p.materials LIKE ?) ORDER BY ${order} LIMIT ? OFFSET ?`,
+                    `SELECT p.id,p.creator_id,p.creator_name,p.title,p.description,p.category,p.difficulty,p.minutes,p.cover_image,p.materials,p.demo,p.created,p.updated,(SELECT COUNT(*) FROM project_likes WHERE project_id=p.id) likes,(SELECT COUNT(*) FROM project_saves WHERE project_id=p.id) saves,(SELECT COUNT(*) FROM project_comments WHERE project_id=p.id) comments FROM projects p WHERE (p.title LIKE ? OR p.description LIKE ? OR p.category LIKE ? OR p.materials LIKE ?) AND (?='' OR p.category=?) AND (?='' OR p.difficulty=?) AND (?=0 OR p.minutes>=?) AND (?=0 OR p.minutes<=?) AND (?='%%' OR p.materials LIKE ?) ORDER BY ${order} LIMIT ? OFFSET ?`,
                 ).all(
                     search,
                     search,
