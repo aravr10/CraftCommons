@@ -29,6 +29,12 @@ db.exec(`
         expires INTEGER NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS recovery (
+        email TEXT PRIMARY KEY,
+        token TEXT,
+        expires INTEGER
+    );
+
     CREATE TABLE IF NOT EXISTS listings (
         id INTEGER PRIMARY KEY,
         owner_id INTEGER NOT NULL REFERENCES users(id),
@@ -770,14 +776,6 @@ const server = http.createServer(async (req, res) => {
 
             if (u) {
                 const token = crypto.randomBytes(24).toString("hex");
-
-                db.prepare(`
-                    CREATE TABLE IF NOT EXISTS recovery (
-                        email TEXT PRIMARY KEY,
-                        token TEXT,
-                        expires INTEGER
-                    )
-                `);
 
                 db.prepare("INSERT OR REPLACE INTO recovery VALUES(?,?,?)")
                     .run(
