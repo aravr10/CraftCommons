@@ -620,8 +620,7 @@ const server = http.createServer(async (req, res) => {
                 SELECT l.*, u.name owner
                 FROM listings l
                 JOIN users u ON u.id = l.owner_id
-                WHERE l.availability != 'Claimed'
-                ${mine ? "AND l.owner_id = ?" : ""}
+                WHERE ${mine ? "l.owner_id = ?" : "l.availability != 'Claimed'"}
                 ORDER BY l.created DESC
                 LIMIT ? OFFSET ?
             `).all(
@@ -630,6 +629,36 @@ const server = http.createServer(async (req, res) => {
             const hasMore = rows.length > limit;
             if (hasMore) rows.pop();
             return send(res, 200, { listings: rows, hasMore });
+        }
+
+        const listingPath = url.pathname.match(/^\/api\/listings\/(\d+)$/);
+        if (listingPath && req.method === "DELETE") {
+            const currentUser = user(req);
+            if (!currentUser) {
+                return send(res, 401, { error: "Sign in to delete your listing." });
+            }
+            const listingId = Number(listingPath[1]);
+            const listing = db.prepare(
+                "SELECT owner_id FROM listings WHERE id=?",
+            ).get(listingId);
+            if (!listing) return send(res, 404, { error: "Listing not found." });
+            if (Number(listing.owner_id) !== Number(currentUser.id)) {
+                return send(res, 403, { error: "Only the listing owner can delete it." });
+            }
+
+            db.exec("BEGIN IMMEDIATE");
+            try {
+                db.prepare("DELETE FROM requests WHERE listing_id=?").run(listingId);
+                db.prepare("DELETE FROM listings WHERE id=? AND owner_id=?").run(
+                    listingId,
+                    currentUser.id,
+                );
+                db.exec("COMMIT");
+            } catch (error) {
+                db.exec("ROLLBACK");
+                throw error;
+            }
+            return send(res, 200, { ok: true });
         }
 
         const wantedPath = url.pathname.match(
@@ -1747,6 +1776,7 @@ const server = http.createServer(async (req, res) => {
         const protectedPages = [
             "/listing.html",
             "/inbox.html",
+            "/my-listings.html",
             "/project-form.html",
             "/my-projects.html",
         ];
