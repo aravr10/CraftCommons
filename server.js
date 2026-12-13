@@ -448,13 +448,28 @@ const server = http.createServer(async (req, res) => {
 
             const limit = Math.min(60, Math.max(1, Number(url.searchParams.get('limit')) || 60));
             const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+            const mine = url.searchParams.get('mine') === '1';
+            const currentUser = mine ? user(req) : null;
+
+            if (mine && !currentUser) {
+                return send(res, 401, {
+                    error: 'Sign in to view your listings.'
+                });
+            }
+
             const rows = db.prepare(`
                 SELECT l.*, u.name owner
                 FROM listings l
+                JOIN users u ON u.id = l.owner_id
                 WHERE l.availability != 'Claimed'
+                ${mine ? 'AND l.owner_id = ?' : ''}
                 ORDER BY l.created DESC
                 LIMIT ? OFFSET ?
-            `).all(limit + 1, offset);
+            `).all(
+                ...(mine
+                    ? [currentUser.id, limit + 1, offset]
+                    : [limit + 1, offset])
+            );
             const hasMore = rows.length > limit;
             if (hasMore) rows.pop();
             return send(res, 200, { listings: rows, hasMore });

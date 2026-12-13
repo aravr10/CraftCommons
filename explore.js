@@ -244,7 +244,10 @@ const supplies = [
 ];
 
 // These starter cards are examples, not live listings with an owner account.
-supplies.forEach(item => { item.demo = true; });
+supplies.forEach(item => {
+    item.id = `demo-${item.id}`;
+    item.demo = true;
+});
 
 const imageUrl = s => {
     const image = typeof s.image === 'string' && s.image ? s.image : 'photo-1452860606245-08befc0ff44b';
@@ -255,7 +258,11 @@ const $ = id => document.getElementById(id),
     category = $('category'),
     material = $('material'),
     form = $('filters'),
-    dialog = $('listing-detail');
+    dialog = $('listing-detail'),
+    myListings = $('my-listings'),
+    myListingsHelp = $('my-listings-help');
+
+let currentUser = null;
 
 craftCategories.forEach(x => category.add(new Option(x, x)));
 
@@ -271,6 +278,7 @@ const fields = [
     'price',
     'free',
     'exchange',
+    'my-listings',
     'location',
     'sort'
 ];
@@ -290,6 +298,7 @@ function draw() {
         (!$('price').value || x.price <= Number($('price').value)) &&
         (!$('free').checked || x.price === 0) &&
         (!$('exchange').checked || x.exchange) &&
+        (!myListings.checked || (!x.demo && String(x.owner_id) === String(currentUser?.id))) &&
         (!$('location').value || String(x.location || '').toLowerCase().includes($('location').value.trim().toLowerCase()))
     );
 
@@ -546,7 +555,31 @@ form.addEventListener('submit', e => {
     draw();
 });
 
-form.addEventListener('reset', () => setTimeout(draw));
+form.addEventListener('reset', () => {
+    const wasMyListings = myListings.checked;
+    setTimeout(() => {
+        draw();
+        if (wasMyListings !== myListings.checked) refreshServerListings();
+    });
+});
+
+myListings.addEventListener('change', refreshServerListings);
+
+fetch('/api/me', { credentials: 'same-origin' })
+    .then(response => {
+        if (!response.ok) throw new Error('Could not check the current account.');
+        return response.json();
+    })
+    .then(data => {
+        currentUser = data.user;
+        if (currentUser) {
+            myListings.disabled = false;
+            myListingsHelp.hidden = true;
+        }
+    })
+    .catch(() => {
+        myListingsHelp.textContent = 'Sign in to view listings from your account.';
+    });
 
 $('empty-clear').addEventListener('click', () => {
     form.reset();
@@ -575,26 +608,55 @@ let serverOffset = 0;
 let serverHasMore = false;
 let loadingListings = false;
 const loadMoreButton = $('load-more');
+
+function refreshServerListings() {
+    for (let i = supplies.length - 1; i >= 0; i--) {
+        if (supplies[i].serverListing) supplies.splice(i, 1);
+    }
+
+    currentPage = 1;
+    serverOffset = 0;
+    serverHasMore = false;
+    draw();
+    loadListings();
+}
+
 async function loadListings() {
     if (loadingListings || !serverHasMore && serverOffset > 0) return;
     loadingListings = true;
+    const mine = myListings.checked;
     if (loadMoreButton) { loadMoreButton.hidden = true; loadMoreButton.textContent = 'Loading supplies…'; }
     try {
-        const response = await fetch(`/api/listings?limit=60&offset=${serverOffset}`, { credentials: 'same-origin' });
-        if (!response.ok) throw new Error('Listings unavailable');
+        const query = new URLSearchParams({
+            limit: '60',
+            offset: String(serverOffset)
+        });
+        if (mine) query.set('mine', '1');
+        const response = await fetch(`/api/listings?${query}`, { credentials: 'same-origin' });
         const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not load listings.');
+        if (mine !== myListings.checked) return;
         for (const item of data.listings || []) {
             if (!supplies.some(x => String(x.id) === String(item.id))) {
-                supplies.push({ ...item, exchange: item.mode === 'exchange', image: item.image || 'photo-1452860606245-08befc0ff44b', date: Date.parse(item.created) || Date.now() });
+                supplies.push({ ...item, serverListing: true, exchange: item.mode === 'exchange', image: item.image || 'photo-1452860606245-08befc0ff44b', date: Date.parse(item.created) || Date.now() });
             }
         }
         serverOffset += (data.listings || []).length;
         serverHasMore = Boolean(data.hasMore);
+        if (mine || currentUser) myListingsHelp.hidden = true;
         draw();
-    } catch {
+    } catch (error) {
+        if (mine) {
+            myListingsHelp.textContent = error.message;
+            myListingsHelp.hidden = false;
+        }
         // Keep sample supplies visible when the server is unavailable.
     } finally {
         loadingListings = false;
+        if (mine !== myListings.checked) {
+            loadListings();
+            return;
+        }
         if (loadMoreButton) { loadMoreButton.hidden = !serverHasMore; loadMoreButton.textContent = 'Load more supplies'; }
     }
 }
